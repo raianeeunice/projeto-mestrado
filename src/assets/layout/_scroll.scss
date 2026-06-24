@@ -1,0 +1,57 @@
+/*
+ * Scrollbar global — clean, sem setas, compatível com light e dark.
+ * Adicione este bloco em src/styles.scss (ou styles.css).
+ *
+ * Funciona em Chromium/Edge/Safari via pseudo-elementos WebKit
+ * e em Firefox via a propriedade padrão scrollbar-width/color.
+ */
+
+/* ── Firefox ──────────────────────────────────────────────── */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: #cbd5e1 transparent; /* thumb track */
+}
+
+/* Dark mode — Firefox */
+.dark * {
+    scrollbar-color: #334155 transparent;
+}
+
+/* ── Chromium / Safari ───────────────────────────────────── */
+::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+}
+
+::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+    background-color: #cbd5e1;
+    border-radius: 99px;
+    border: 2px solid transparent;
+    background-clip: content-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background-color: #94a3b8;
+}
+
+/* Sem botões de seta */
+::-webkit-scrollbar-button {
+    display: none;
+}
+
+::-webkit-scrollbar-corner {
+    background: transparent;
+}
+
+/* Dark mode — Chromium / Safari */
+.dark ::-webkit-scrollbar-thumb {
+    background-color: #334155;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+    background-color: #475569;
+}
