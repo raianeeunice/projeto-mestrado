@@ -23,7 +23,7 @@ interface LayoutState {
 export class LayoutService {
     layoutConfig = signal<LayoutConfig>({
         preset: 'Aura',
-        primary: 'emerald',
+        primary: 'cyan',
         surface: null,
         darkTheme: false,
         menuMode: 'static'

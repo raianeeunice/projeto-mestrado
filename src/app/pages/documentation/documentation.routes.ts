@@ -1,5 +1,6 @@
 import { Routes } from '@angular/router';
 import { Error } from '../auth/error';
+import { NotFound } from '../notfound/notfound';
 import { BDD } from './bdd';
 import { Checklist } from './checklist';
 import { Conclusion } from './conclusion';
@@ -18,5 +19,6 @@ export default [
     { path: 'checklist', component: Checklist },
     { path: 'bdd', component: BDD },
     { path: 'conclusion', component: Conclusion },
-    { path: 'error', component: Error }
+    { path: 'error', component: Error },
+    { path: 'not-found', component: NotFound }
 ] as Routes;

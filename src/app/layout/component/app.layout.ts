@@ -1,29 +1,47 @@
-import { Component, computed, effect, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
-import { AppTopbar } from './app.topbar';
-import { AppSidebar } from './app.sidebar';
-import { AppFooter } from './app.footer';
 import { LayoutService } from '@/app/layout/service/layout.service';
+import { OnboardingComponent } from '@/app/pages/onboarding/onboarding.component';
+import { OnboardingService } from '@/app/pages/service/onboarding.service';
+import { NgClass } from '@angular/common';
+import { Component, computed, effect, inject } from '@angular/core';
+import { RouterModule } from '@angular/router';
+import { AppFooter } from './app.footer';
+import { AppSidebar } from './app.sidebar';
+import { AppTopbar } from './app.topbar';
 
 @Component({
     selector: 'app-layout',
     standalone: true,
-    imports: [CommonModule, AppTopbar, AppSidebar, RouterModule, AppFooter],
-    template: `<div class="layout-wrapper" [ngClass]="containerClass()">
-        <app-topbar></app-topbar>
-        <app-sidebar></app-sidebar>
-        <div class="layout-main-container">
-            <div class="layout-main">
-                <router-outlet></router-outlet>
+    imports: [AppTopbar, AppSidebar, RouterModule, AppFooter, OnboardingComponent, NgClass],
+    template: `
+        <div class="layout-wrapper" [ngClass]="containerClass()">
+            <app-topbar />
+            <app-sidebar />
+            <div class="layout-main-container">
+                <div class="layout-main">
+                    <router-outlet />
+                </div>
+                <app-footer />
             </div>
-            <app-footer></app-footer>
+            <div class="layout-mask"></div>
         </div>
-        <div class="layout-mask"></div>
-    </div> `
+
+        <!-- Onboarding: exibido apenas na primeira visita -->
+        @if (showOnboarding()) {
+            <app-onboarding (completed)="onOnboardingCompleted()" />
+        }
+    `
 })
 export class AppLayout {
-    layoutService = inject(LayoutService);
+    private readonly layoutService = inject(LayoutService);
+    private readonly onboardingService = inject(OnboardingService);
+
+    // Expõe o signal do serviço ao template
+    readonly showOnboarding = this.onboardingService.shouldShowOnboarding;
+
+    onOnboardingCompleted(): void {
+        // O serviço já persiste internamente via save().
+        // O signal shouldShowOnboarding atualiza automaticamente.
+    }
 
     constructor() {
         effect(() => {
@@ -46,5 +64,5 @@ export class AppLayout {
             'layout-overlay-active': state.overlayMenuActive,
             'layout-mobile-active': state.mobileMenuActive
         };
-    })
+    });
 }

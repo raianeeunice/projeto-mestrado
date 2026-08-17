@@ -19,19 +19,21 @@ interface RequirementType {
     imports: [RequirementsLayout],
     template: `
         <app-requirements-layout>
-            <h1
-                class="font-mono text-4xl sm:text-5xl font-bold
+            <section class="flex flex-col gap-2 mb-4">
+                <h1
+                    class="font-mono text-4xl sm:text-5xl font-bold
                         text-surface-900 dark:text-surface-0
                         leading-tight mb-3"
-            >
-                Requisitos de<br />
-                <span class="text-primary-500">Software</span>
-            </h1>
+                >
+                    Requisitos de<br />
+                    <span class="text-primary-500">Software</span>
+                </h1>
 
-            <p class="text-surface-500 dark:text-surface-400 text-xl leading-relaxed mb-10 max-w-xl">Tudo aquilo que o sistema precisa fazer para atender às necessidades das pessoas.</p>
+                <p class="text-surface-500 dark:text-surface-400 text-xl leading-relaxed mb-10 max-w-xl">Tudo aquilo que o sistema precisa fazer para atender às necessidades das pessoas.</p>
+            </section>
 
             <div class="flex flex-col gap-8">
-                <p class="text-surface-700 dark:text-surface-300 text-base leading-relaxed">
+                <p class="text-surface-700 dark:text-surface-300 text-lg leading-relaxed">
                     Requisitos são descrições das funcionalidades, comportamentos e regras que um sistema deve possuir. De forma simples, eles representam tudo aquilo que o software precisa fazer para atender às necessidades das pessoas envolvidas no
                     projeto.
                 </p>
@@ -54,10 +56,10 @@ interface RequirementType {
                             <div
                                 class="flex-1 px-5 py-4
                                         bg-white dark:bg-surface-800
-                                        flex flex-col gap-1"
+                                        flex flex-col gap-2"
                             >
                                 <div class="flex items-center gap-2 flex-wrap">
-                                    <span class="text-base font-bold text-surface-900 dark:text-surface-0">
+                                    <span class="text-base font-bold text-surface-900 dark:text-surface-0 leading-none">
                                         {{ type.title }}
                                     </span>
                                     <span class="text-xs font-medium px-2 py-0.5 rounded-full" [class]="type.badgeClass">
@@ -67,8 +69,8 @@ interface RequirementType {
                                 <p class="text-base text-surface-600 dark:text-surface-400 leading-relaxed">
                                     {{ type.description }}
                                 </p>
-                                <div class="mt-1 flex items-center gap-2">
-                                    <span class="text-xs font-mono text-surface-400 dark:text-surface-500 uppercase tracking-wider shrink-0"> ex. </span>
+                                <div class="mt-1 flex items-baseline gap-2">
+                                    <span class="text-xs font-mono text-surface-400 dark:text-surface-500 uppercase tracking-wider shrink-0"> ex: </span>
                                     <span class="text-sm italic text-surface-500 dark:text-surface-400"> "{{ type.example }}" </span>
                                 </div>
                             </div>

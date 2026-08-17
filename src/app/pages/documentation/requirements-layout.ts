@@ -21,7 +21,7 @@ export interface RequirementsStep {
         >
             <!-- Mobile: contador + barra de progresso -->
             <div class="flex items-center justify-between gap-4 md:hidden">
-                <span class="font-mono text-sm text-primary-500 tracking-widest uppercase shrink-0"> {{ currentIndex + 1 }} / {{ steps.length }} </span>
+                <span class="font-mono text-sm text-primary-500 tracking-widest uppercase shrink-0">{{ currentIndex + 1 }} / {{ steps.length }} </span>
                 <span class="text-sm font-medium text-surface-700 dark:text-surface-200 truncate">
                     {{ currentStep?.label }}
                 </span>
@@ -43,7 +43,8 @@ export interface RequirementsStep {
                         [class.hover:text-primary-600]="i !== currentIndex && i < currentIndex"
                         [class.text-surface-300]="i > currentIndex"
                         [class.dark:text-surface-600]="i > currentIndex"
-                        [class.cursor-default]="i > currentIndex"
+                        [class.cursor-default]="i === currentIndex"
+                        [class.cursor-pointer]="i < currentIndex"
                         [class.pointer-events-none]="i > currentIndex"
                         [attr.aria-current]="i === currentIndex ? 'step' : null"
                     >
@@ -77,25 +78,15 @@ export interface RequirementsStep {
         </nav>
 
         <!-- ── Área de conteúdo com scroll ────────────────────── -->
-        <main class="flex-1 overflow-y-auto">
-            <div class="max-w-4xl mx-auto px-6 pt-10 pb-6">
-                <!-- Eyebrow -->
-                <div class="flex items-center gap-3 mb-6">
-                    <span class="font-mono text-sm text-primary-500 tracking-[0.2em] uppercase shrink-0"> {{ pad(currentIndex + 1) }} — {{ pad(steps.length) }} </span>
-                    <div class="h-px flex-1 bg-gradient-to-r from-primary-400/40 to-transparent"></div>
-                </div>
-
+        <main class="flex-1 overflow-y-auto my-2">
+            <div class="max-w-4xl mx-auto p-4 md:px-6 md:pt-10 md:pb-6">
                 <!-- Conteúdo da página filha -->
                 <ng-content></ng-content>
             </div>
         </main>
 
         <!-- ── Navigator inferior ─────────────────────────────── -->
-        <div
-            class="shrink-0
-                        bg-white dark:bg-surface-800
-                        border-t border-surface-200 dark:border-surface-700"
-        >
+        <div class="shrink-0 dark:bg-surface-800 border-t border-surface-200 dark:border-surface-700">
             <!-- Barra de progresso -->
             <div class="h-0.5 bg-surface-200 dark:bg-surface-700">
                 <div class="h-full bg-primary-500 transition-all duration-500 ease-out" [style.width.%]="progressPercent"></div>
@@ -109,6 +100,7 @@ export interface RequirementsStep {
                     [disabled]="currentIndex === 0"
                     class="flex items-center gap-2 px-4 py-2 rounded-lg border text-base font-medium
                                transition-colors duration-200
+                               cursor-pointer
                                disabled:opacity-30 disabled:cursor-not-allowed"
                     [class.border-surface-300]="currentIndex > 0"
                     [class.dark:border-surface-600]="currentIndex > 0"
@@ -128,30 +120,6 @@ export interface RequirementsStep {
                     <span class="sm:hidden">Anterior</span>
                 </button>
 
-                <!-- Dots -->
-                <div class="flex items-center gap-1.5" role="tablist" aria-label="Passos">
-                    @for (step of steps; track step.path; let i = $index) {
-                        <button
-                            type="button"
-                            role="tab"
-                            (click)="navigateTo(i)"
-                            [attr.aria-selected]="i === currentIndex"
-                            [attr.aria-label]="step.label"
-                            [title]="step.label"
-                            class="rounded-full transition-all duration-300"
-                            [class.w-6]="i === currentIndex"
-                            [class.h-3]="i === currentIndex"
-                            [class.bg-primary-500]="i === currentIndex"
-                            [class.w-2]="i !== currentIndex"
-                            [class.h-2]="i !== currentIndex"
-                            [class.bg-surface-400]="i !== currentIndex && i < currentIndex"
-                            [class.hover:bg-primary-400]="i !== currentIndex && i < currentIndex"
-                            [class.bg-surface-300]="i > currentIndex"
-                            [class.dark:bg-surface-600]="i > currentIndex"
-                        ></button>
-                    }
-                </div>
-
                 <!-- Botão Próximo -->
                 <button
                     type="button"
@@ -159,11 +127,12 @@ export interface RequirementsStep {
                     [disabled]="currentIndex === steps.length - 1"
                     class="flex items-center gap-2 px-4 py-2 rounded-lg border text-base font-medium
                                transition-colors duration-200
+                               cursor-pointer
                                disabled:opacity-30 disabled:cursor-not-allowed"
                     [class.border-primary-400]="currentIndex < steps.length - 1"
                     [class.text-primary-500]="currentIndex < steps.length - 1"
                     [class.bg-primary-50]="currentIndex < steps.length - 1"
-                    [class.dark:bg-primary-900/20]="currentIndex < steps.length - 1"
+                    [class.dark:bg-primary-900]="currentIndex < steps.length - 1"
                     [class.hover:bg-primary-100]="currentIndex < steps.length - 1"
                     [class.hover:border-primary-500]="currentIndex < steps.length - 1"
                     [class.border-surface-200]="currentIndex === steps.length - 1"

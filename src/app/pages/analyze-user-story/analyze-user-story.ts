@@ -1,4 +1,5 @@
-import { Component, computed, signal } from '@angular/core';
+import { ConsentStatus } from '@/app/models/lgpd-consent.model';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
 import { ChipModule } from 'primeng/chip';
@@ -9,6 +10,9 @@ import { SelectModule } from 'primeng/select';
 import { TextareaModule } from 'primeng/textarea';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { TooltipModule } from 'primeng/tooltip';
+import { LgpdConsentModalComponent } from '../lgpd/lgpd-consent-modal.component';
+import { LgpdConsentService } from '../service/lgpd-consent.service';
+import { SessionService } from '../service/session.service';
 
 interface AcceptanceCriterion {
     id: string;
@@ -38,7 +42,19 @@ interface ContextForm {
 @Component({
     selector: 'app-analyze-user-story',
     standalone: true,
-    imports: [FormsModule, FluidModule, InputTextModule, TextareaModule, SelectModule, ButtonModule, DividerModule, ToggleSwitchModule, TooltipModule, ChipModule],
+    imports: [
+        FormsModule,
+        FluidModule,
+        InputTextModule,
+        TextareaModule,
+        SelectModule,
+        ButtonModule,
+        DividerModule,
+        ToggleSwitchModule,
+        TooltipModule,
+        ChipModule,
+        LgpdConsentModalComponent
+    ],
     templateUrl: './analyze-user-story.html',
     styleUrl: './analyze-user-story.scss'
 })
@@ -69,6 +85,13 @@ export class AnalyzeUserStory {
 
     glossarioInput = '';
 
+    // ── Consentimento LGPD ─────────────────────────────────────
+
+    /** Controla a exibição da modal de consentimento (aparece só no 1º clique de análise) */
+    readonly showConsentModal = signal(false);
+
+    private readonly consent = inject(LgpdConsentService);
+
     // ── Opções dos selects ────────────────────────────────────
 
     readonly niveisRigor = [
@@ -95,8 +118,15 @@ export class AnalyzeUserStory {
         return parts.join(' ');
     });
 
+    private readonly session = inject(SessionService);
+
     isFormValid(): boolean {
-        return !!(this.story.titulo.trim() && this.story.papel.trim() && this.story.objetivo.trim() && this.story.beneficio.trim());
+        return !!(
+            this.story.titulo.trim() &&
+            this.story.papel.trim() &&
+            this.story.objetivo.trim() &&
+            this.story.beneficio.trim()
+        );
     }
 
     // ── Critérios de aceite ───────────────────────────────────
@@ -126,7 +156,32 @@ export class AnalyzeUserStory {
     // ── Submit ────────────────────────────────────────────────
 
     submit(): void {
-        const narrativa = [`Como ${this.story.papel},`, `eu quero ${this.story.objetivo},`, `para ${this.story.beneficio}.`].join(' ');
+        // No primeiro clique em "Analisar", o usuário ainda não decidiu sobre o
+        // salvamento de dados: pedimos o consentimento antes de prosseguir.
+        if (!this.consent.hasDecided()) {
+            this.showConsentModal.set(true);
+            return;
+        }
+        this.runAnalysis();
+    }
+
+    /** Chamado quando a modal de consentimento emite a decisão do usuário */
+    onConsentDecision(decision: ConsentStatus): void {
+        this.showConsentModal.set(false);
+        if (decision === 'granted') {
+            this.consent.grant();
+        } else {
+            this.consent.decline();
+        }
+        this.runAnalysis();
+    }
+
+    private runAnalysis(): void {
+        const narrativa = [
+            `Como ${this.story.papel},`,
+            `eu quero ${this.story.objetivo},`,
+            `para ${this.story.beneficio}.`
+        ].join(' ');
 
         const payload = {
             story: {
@@ -147,6 +202,24 @@ export class AnalyzeUserStory {
 
         console.log('[AnalyzeUserStory] payload:', payload);
         // TODO: injetar e chamar o serviço HTTP aqui
+        // Exemplo com chamada HTTP:
+        //
+        // this.http.post<AnalysisResult>('/api/analyze', payload).subscribe({
+        //     next: result => {
+        //         this.analysisState.set(result);                      // salva no cache
+        //         this.session.registerAnalysisCompleted(result.analysisId); // navega + incrementa contador
+        //     },
+        //     error: err => console.error(err),
+        // });
+        //
+        // IMPORTANTE (LGPD): o backend só deve persistir { id, titulo, resultado }
+        // se this.consent.isGranted() for true. Se o usuário recusou, envie apenas
+        // a análise necessária para exibir o resultado nesta sessão, sem gravá-la.
+
+        // ── Simulação para desenvolvimento ──────────────────────────────
+        const mockId = `US-${String(Date.now()).slice(-4)}`;
+        this.session.registerAnalysisCompleted(mockId);
+        // ────────────────────────────────────────────────────────────────
     }
 
     // ── Reset ─────────────────────────────────────────────────

@@ -21,7 +21,7 @@ interface GherkinKeyword {
                         leading-tight mb-3"
             >
                 BDD <span class="text-surface-400 dark:text-surface-500 font-light">·</span><br />
-                <span class="text-primary-500">Behavior-Driven</span>
+                <span class="text-primary-500">Behavior-Driven Development</span>
             </h1>
 
             <p class="text-surface-500 dark:text-surface-400 text-xl leading-relaxed mb-10 max-w-xl">Descrevendo comportamentos do sistema em uma linguagem que todos entendem.</p>
