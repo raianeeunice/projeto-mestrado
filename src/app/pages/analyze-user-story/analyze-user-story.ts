@@ -1,4 +1,5 @@
-import { ConsentStatus } from '@/app/models/lgpd-consent.model';
+import { AnalysisResult } from '@/app/models/analysis.model';
+import { HttpClient } from '@angular/common/http';
 import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ButtonModule } from 'primeng/button';
@@ -10,8 +11,8 @@ import { SelectModule } from 'primeng/select';
 import { TextareaModule } from 'primeng/textarea';
 import { ToggleSwitchModule } from 'primeng/toggleswitch';
 import { TooltipModule } from 'primeng/tooltip';
-import { LgpdConsentModalComponent } from '../lgpd/lgpd-consent-modal.component';
-import { LgpdConsentService } from '../service/lgpd-consent.service';
+import { firstValueFrom } from 'rxjs';
+import { AnalysisStateService } from '../service/analysis-state.service';
 import { SessionService } from '../service/session.service';
 
 interface AcceptanceCriterion {
@@ -52,14 +53,15 @@ interface ContextForm {
         DividerModule,
         ToggleSwitchModule,
         TooltipModule,
-        ChipModule,
-        LgpdConsentModalComponent
+        ChipModule
     ],
     templateUrl: './analyze-user-story.html',
     styleUrl: './analyze-user-story.scss'
 })
 export class AnalyzeUserStory {
-    // ── Estado do formulário ──────────────────────────────────
+    private readonly http = inject(HttpClient);
+    private readonly state = inject(AnalysisStateService);
+    private readonly session = inject(SessionService);
 
     story: StoryForm = {
         titulo: '',
@@ -83,16 +85,10 @@ export class AnalyzeUserStory {
         glossario: []
     };
 
+    submitting = signal<boolean>(false);
+    errorMessage = signal<string>('');
+
     glossarioInput = '';
-
-    // ── Consentimento LGPD ─────────────────────────────────────
-
-    /** Controla a exibição da modal de consentimento (aparece só no 1º clique de análise) */
-    readonly showConsentModal = signal(false);
-
-    private readonly consent = inject(LgpdConsentService);
-
-    // ── Opções dos selects ────────────────────────────────────
 
     readonly niveisRigor = [
         { label: 'Baixo — permissivo, foco em pontos críticos', value: 'baixo' },
@@ -106,8 +102,6 @@ export class AnalyzeUserStory {
         { label: 'Español', value: 'es-ES' }
     ];
 
-    // ── Computed ──────────────────────────────────────────────
-
     narrativaPreview = computed(() => {
         const { papel, objetivo, beneficio } = this.story;
         if (!papel && !objetivo && !beneficio) return '';
@@ -118,8 +112,6 @@ export class AnalyzeUserStory {
         return parts.join(' ');
     });
 
-    private readonly session = inject(SessionService);
-
     isFormValid(): boolean {
         return !!(
             this.story.titulo.trim() &&
@@ -129,8 +121,6 @@ export class AnalyzeUserStory {
         );
     }
 
-    // ── Critérios de aceite ───────────────────────────────────
-
     addCriterion(): void {
         this.acceptanceCriteria.update((list) => [...list, { id: crypto.randomUUID(), texto: '' }]);
     }
@@ -138,8 +128,6 @@ export class AnalyzeUserStory {
     removeCriterion(id: string): void {
         this.acceptanceCriteria.update((list) => list.filter((c) => c.id !== id));
     }
-
-    // ── Glossário ─────────────────────────────────────────────
 
     addGlossarioTerm(): void {
         const term = this.glossarioInput.trim();
@@ -153,35 +141,10 @@ export class AnalyzeUserStory {
         this.context.glossario = this.context.glossario.filter((t) => t !== term);
     }
 
-    // ── Submit ────────────────────────────────────────────────
+    async submit(): Promise<void> {
+        if (!this.isFormValid()) return;
 
-    submit(): void {
-        // No primeiro clique em "Analisar", o usuário ainda não decidiu sobre o
-        // salvamento de dados: pedimos o consentimento antes de prosseguir.
-        if (!this.consent.hasDecided()) {
-            this.showConsentModal.set(true);
-            return;
-        }
-        this.runAnalysis();
-    }
-
-    /** Chamado quando a modal de consentimento emite a decisão do usuário */
-    onConsentDecision(decision: ConsentStatus): void {
-        this.showConsentModal.set(false);
-        if (decision === 'granted') {
-            this.consent.grant();
-        } else {
-            this.consent.decline();
-        }
-        this.runAnalysis();
-    }
-
-    private runAnalysis(): void {
-        const narrativa = [
-            `Como ${this.story.papel},`,
-            `eu quero ${this.story.objetivo},`,
-            `para ${this.story.beneficio}.`
-        ].join(' ');
+        const narrativa = `Como ${this.story.papel}, eu quero ${this.story.objetivo}, para ${this.story.beneficio}.`;
 
         const payload = {
             story: {
@@ -200,29 +163,23 @@ export class AnalyzeUserStory {
             }
         };
 
-        console.log('[AnalyzeUserStory] payload:', payload);
-        // TODO: injetar e chamar o serviço HTTP aqui
-        // Exemplo com chamada HTTP:
-        //
-        // this.http.post<AnalysisResult>('/api/analyze', payload).subscribe({
-        //     next: result => {
-        //         this.analysisState.set(result);                      // salva no cache
-        //         this.session.registerAnalysisCompleted(result.analysisId); // navega + incrementa contador
-        //     },
-        //     error: err => console.error(err),
-        // });
-        //
-        // IMPORTANTE (LGPD): o backend só deve persistir { id, titulo, resultado }
-        // se this.consent.isGranted() for true. Se o usuário recusou, envie apenas
-        // a análise necessária para exibir o resultado nesta sessão, sem gravá-la.
+        this.submitting.set(true);
 
-        // ── Simulação para desenvolvimento ──────────────────────────────
-        const mockId = `US-${String(Date.now()).slice(-4)}`;
-        this.session.registerAnalysisCompleted(mockId);
-        // ────────────────────────────────────────────────────────────────
+        try {
+            const result = await firstValueFrom(this.http.post<AnalysisResult>('/api/analyze', payload));
+
+            this.state.set(result);
+
+            await this.state.saveIfConsented(result, this.story.titulo);
+
+            await this.session.registerAnalysisCompleted(result.analysisId);
+        } catch (err) {
+            console.error('[AnalyzeUserStory] submit error:', err);
+            this.errorMessage.set('Não foi possível concluir a análise. Tente novamente.');
+        } finally {
+            this.submitting.set(false);
+        }
     }
-
-    // ── Reset ─────────────────────────────────────────────────
 
     reset(): void {
         this.story = { titulo: '', papel: '', objetivo: '', beneficio: '' };

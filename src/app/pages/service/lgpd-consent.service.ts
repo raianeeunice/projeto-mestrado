@@ -1,70 +1,79 @@
-import { Injectable, computed, signal } from '@angular/core';
 import { ConsentRecord, ConsentStatus } from '@/app/models/lgpd-consent.model';
+import { AuthService } from '@/core/auth/auth.service';
+import { environment } from '@/environments/environments';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { getApps, initializeApp } from 'firebase/app';
+import { doc, getDoc, getFirestore, serverTimestamp, setDoc } from 'firebase/firestore';
 
-const STORAGE_KEY = 'usq_lgpd_consent_v1';
 const CONSENT_VERSION = '1.0';
+
+const app = getApps().length ? getApps()[0] : initializeApp(environment.firebase);
+const db = getFirestore(app);
 
 @Injectable({ providedIn: 'root' })
 export class LgpdConsentService {
-    private readonly _record = signal<ConsentRecord | null>(this.load());
+    private readonly auth = inject(AuthService);
+    private readonly _record = signal<ConsentRecord | null>(null);
+    private readonly _loaded = signal<boolean>(false);
 
-    /** Registro completo da decisão (ou null se ainda não decidiu) */
     readonly record = computed(() => this._record());
 
-    /** true assim que o usuário toma QUALQUER decisão (permitir ou não permitir) */
+    readonly loaded = computed(() => this._loaded());
+
     readonly hasDecided = computed(() => this._record() !== null);
 
-    /** true somente se o usuário autorizou o salvamento dos dados */
     readonly isGranted = computed(() => this._record()?.status === 'granted');
 
-    /** Usuário permitiu salvar ID, título e resultado da avaliação */
-    grant(): void {
-        this.persist('granted');
-    }
-
-    /**
-     * Usuário NÃO permitiu salvar seus dados.
-     * A própria recusa é registrada localmente (sem nenhum dado da história),
-     * apenas para fins de auditoria/controle de acesso às rotas de histórico.
-     */
-    decline(): void {
-        this.persist('declined');
-    }
-
-    /** Permite ao usuário revisar a decisão mais tarde (ex.: em uma futura tela de privacidade) */
-    reset(): void {
-        try {
-            localStorage.removeItem(STORAGE_KEY);
-        } catch {
-            // localStorage indisponível — segue sem persistir
+    async loadForUser(): Promise<void> {
+        const uid = this.auth.user()?.uid;
+        if (!uid) {
+            this._loaded.set(true);
+            return;
         }
-        this._record.set(null);
+
+        const ref = doc(db, `users/${uid}/consent/lgpd`);
+        const snapshot = await getDoc(ref);
+
+        if (snapshot.exists()) {
+            const data = snapshot.data() as ConsentRecord;
+
+            this._record.set(data.version === CONSENT_VERSION ? data : null);
+        } else {
+            this._record.set(null);
+        }
+        this._loaded.set(true);
     }
 
-    private persist(status: ConsentStatus): void {
+    async grant(): Promise<void> {
+        await this.persist('granted');
+    }
+
+    async decline(): Promise<void> {
+        await this.persist('declined');
+    }
+
+    async reset(): Promise<void> {
+        const uid = this.auth.user()?.uid;
+        if (!uid) return;
+
+        this._record.set(null);
+        this._loaded.set(false);
+        await this.loadForUser();
+    }
+
+    private async persist(status: ConsentStatus): Promise<void> {
+        const uid = this.auth.user()?.uid;
+        if (!uid) return;
+
         const record: ConsentRecord = {
             status,
             decidedAt: new Date().toISOString(),
             version: CONSENT_VERSION
         };
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(record));
-        } catch {
-            // localStorage indisponível — continua apenas em memória nesta sessão
-        }
-        this._record.set(record);
-    }
 
-    private load(): ConsentRecord | null {
-        try {
-            const raw = localStorage.getItem(STORAGE_KEY);
-            if (!raw) return null;
-            const parsed = JSON.parse(raw) as ConsentRecord;
-            // Se os termos forem atualizados no futuro, força uma nova decisão
-            if (parsed.version !== CONSENT_VERSION) return null;
-            return parsed;
-        } catch {
-            return null;
-        }
+        const ref = doc(db, `users/${uid}/consent/lgpd`);
+
+        await setDoc(ref, { ...record, updatedAt: serverTimestamp() });
+        this._record.set(record);
     }
 }

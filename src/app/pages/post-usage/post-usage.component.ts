@@ -100,13 +100,13 @@ const defaultBefore = (): BeforeAfterSection => ({
                                 [style.width.%]="progressPercent()"
                             ></div>
                         </div>
-                        <span class="font-mono text-xs text-surface-400 shrink-0">
+                        <span class="font-mono text-base text-surface-400 shrink-0">
                             {{ currentStep() + 1 }} / {{ totalSteps }}
                         </span>
                     </div>
 
                     <div class="flex items-center gap-2">
-                        <span class="font-mono text-xs text-primary-500 tracking-[0.18em] uppercase shrink-0">
+                        <span class="font-mono text-base text-primary-500 tracking-[0.18em] uppercase shrink-0">
                             {{ stepMeta[currentStep()].tag }}
                         </span>
                         <div class="h-px flex-1 bg-surface-200 dark:bg-surface-700"></div>
@@ -115,7 +115,7 @@ const defaultBefore = (): BeforeAfterSection => ({
                         {{ stepMeta[currentStep()].title }}
                     </h2>
                     @if (stepMeta[currentStep()].subtitle) {
-                        <p class="text-sm text-surface-500 dark:text-surface-400 mt-0.5">
+                        <p class="text-base text-surface-500 dark:text-surface-400 mt-0.5">
                             {{ stepMeta[currentStep()].subtitle }}
                         </p>
                     }
@@ -130,7 +130,7 @@ const defaultBefore = (): BeforeAfterSection => ({
                                 class="p-4 rounded-xl bg-primary-50 dark:bg-primary-900/20
                                     border border-primary-200 dark:border-primary-800"
                             >
-                                <p class="text-sm text-primary-900 dark:text-primary-200 leading-relaxed">
+                                <p class="text-base text-primary-900 dark:text-primary-200 leading-relaxed">
                                     Você concluiu a utilização da ferramenta. Agora gostaríamos de conhecer sua
                                     percepção sobre a experiência de uso. Não existem respostas certas ou erradas;
                                     responda de acordo com sua opinião.
@@ -143,10 +143,10 @@ const defaultBefore = (): BeforeAfterSection => ({
                             >
                                 <span class="text-2xl">⏱</span>
                                 <div>
-                                    <p class="text-sm font-semibold text-surface-900 dark:text-surface-0">
+                                    <p class="text-base font-semibold text-surface-900 dark:text-surface-0">
                                         Tempo estimado
                                     </p>
-                                    <p class="text-sm text-surface-500 dark:text-surface-400">
+                                    <p class="text-base text-surface-500 dark:text-surface-400">
                                         4 a 6 minutos · 6 seções
                                     </p>
                                 </div>
@@ -159,7 +159,7 @@ const defaultBefore = (): BeforeAfterSection => ({
                                             border border-surface-200 dark:border-surface-700 text-center"
                                     >
                                         <span class="text-xl">{{ s.icon }}</span>
-                                        <span class="text-xs font-medium text-surface-600 dark:text-surface-400">
+                                        <span class="text-base font-medium text-surface-600 dark:text-surface-400">
                                             {{ s.title }}
                                         </span>
                                     </div>
@@ -171,7 +171,7 @@ const defaultBefore = (): BeforeAfterSection => ({
                     <!-- Legenda Likert (etapas 1–4) -->
                     @if (currentStep() >= 1 && currentStep() <= 4) {
                         <div
-                            class="flex justify-between text-xs text-surface-400 font-medium
+                            class="flex justify-between text-base text-surface-400 font-medium
                                 px-1 mb-4 pb-3
                                 border-b border-surface-100 dark:border-surface-800"
                         >
@@ -265,7 +265,7 @@ const defaultBefore = (): BeforeAfterSection => ({
                         <div class="flex flex-col gap-6">
                             <!-- 20. Avaliação em estrelas -->
                             <div class="flex flex-col gap-2">
-                                <p class="text-sm font-semibold text-surface-800 dark:text-surface-200">
+                                <p class="text-base font-semibold text-surface-800 dark:text-surface-200">
                                     20. Como você avalia sua experiência geral com a ferramenta?
                                     <span class="text-rose-500 ml-0.5">*</span>
                                 </p>
@@ -285,7 +285,7 @@ const defaultBefore = (): BeforeAfterSection => ({
                                             <span class="text-2xl">{{
                                                 n <= (general().overallRating ?? 0) ? '⭐' : '☆'
                                             }}</span>
-                                            <span class="text-xs font-medium">{{ ratingLabels[n - 1] }}</span>
+                                            <span class="text-base font-medium">{{ ratingLabels[n - 1] }}</span>
                                         </button>
                                     }
                                 </div>
@@ -293,7 +293,7 @@ const defaultBefore = (): BeforeAfterSection => ({
 
                             <!-- 21. Característica mais útil -->
                             <div class="flex flex-col gap-2">
-                                <label class="text-sm font-semibold text-surface-800 dark:text-surface-200">
+                                <label class="text-base font-semibold text-surface-800 dark:text-surface-200">
                                     21. Qual característica da ferramenta foi mais útil?
                                 </label>
                                 <input
@@ -307,7 +307,7 @@ const defaultBefore = (): BeforeAfterSection => ({
 
                             <!-- 22. O que poderia ser melhorado -->
                             <div class="flex flex-col gap-2">
-                                <label class="text-sm font-semibold text-surface-800 dark:text-surface-200">
+                                <label class="text-base font-semibold text-surface-800 dark:text-surface-200">
                                     22. O que poderia ser melhorado?
                                 </label>
                                 <textarea
@@ -323,7 +323,7 @@ const defaultBefore = (): BeforeAfterSection => ({
 
                             <!-- 23. Feedback com o qual discordou -->
                             <div class="flex flex-col gap-2">
-                                <label class="text-sm font-semibold text-surface-800 dark:text-surface-200">
+                                <label class="text-base font-semibold text-surface-800 dark:text-surface-200">
                                     23. Houve algum feedback da ferramenta com o qual você não concordou?
                                 </label>
                                 <textarea
@@ -339,7 +339,7 @@ const defaultBefore = (): BeforeAfterSection => ({
 
                             <!-- 24. Atributo mais importante -->
                             <div class="flex flex-col gap-2">
-                                <p class="text-sm font-semibold text-surface-800 dark:text-surface-200">
+                                <p class="text-base font-semibold text-surface-800 dark:text-surface-200">
                                     24. Após utilizar a ferramenta, qual atributo de qualidade você considera mais
                                     importante?
                                 </p>
@@ -348,7 +348,7 @@ const defaultBefore = (): BeforeAfterSection => ({
                                         <button
                                             type="button"
                                             (click)="setGeneral('mostImportantAttribute', opt.value)"
-                                            class="px-3 py-2.5 rounded-lg border text-sm font-medium text-left
+                                            class="px-3 py-2.5 rounded-lg border text-base font-medium text-left
                                                    transition-colors duration-150"
                                             [class]="
                                                 general().mostImportantAttribute === opt.value
@@ -369,13 +369,13 @@ const defaultBefore = (): BeforeAfterSection => ({
                         <div class="flex flex-col gap-6">
                             <!-- 25. Confiança antes -->
                             <div class="flex flex-col gap-3">
-                                <p class="text-sm font-semibold text-surface-800 dark:text-surface-200">
+                                <p class="text-base font-semibold text-surface-800 dark:text-surface-200">
                                     25. Antes de utilizar a ferramenta, quão confiante você se sentia para avaliar a
                                     qualidade de um requisito?
                                     <span class="text-rose-500 ml-0.5">*</span>
                                 </p>
                                 <div class="flex flex-col gap-1">
-                                    <div class="flex justify-between text-xs text-surface-400">
+                                    <div class="flex justify-between text-base text-surface-400">
                                         <span>Nada confiante</span><span>Muito confiante</span>
                                     </div>
                                     <div class="flex gap-2">
@@ -383,7 +383,7 @@ const defaultBefore = (): BeforeAfterSection => ({
                                             <button
                                                 type="button"
                                                 (click)="setBeforeAfter('confidenceBefore', n)"
-                                                class="flex-1 h-9 rounded-lg border text-sm font-bold transition-colors duration-150"
+                                                class="flex-1 h-9 rounded-lg border text-base font-bold transition-colors duration-150"
                                                 [class]="
                                                     beforeAfter().confidenceBefore === n
                                                         ? 'border-primary-500 bg-primary-500 text-white'
@@ -399,12 +399,12 @@ const defaultBefore = (): BeforeAfterSection => ({
 
                             <!-- 26. Confiança depois -->
                             <div class="flex flex-col gap-3">
-                                <p class="text-sm font-semibold text-surface-800 dark:text-surface-200">
+                                <p class="text-base font-semibold text-surface-800 dark:text-surface-200">
                                     26. Agora, após utilizar a ferramenta, quão confiante você se sente?
                                     <span class="text-rose-500 ml-0.5">*</span>
                                 </p>
                                 <div class="flex flex-col gap-1">
-                                    <div class="flex justify-between text-xs text-surface-400">
+                                    <div class="flex justify-between text-base text-surface-400">
                                         <span>Nada confiante</span><span>Muito confiante</span>
                                     </div>
                                     <div class="flex gap-2">
@@ -412,7 +412,7 @@ const defaultBefore = (): BeforeAfterSection => ({
                                             <button
                                                 type="button"
                                                 (click)="setBeforeAfter('confidenceAfter', n)"
-                                                class="flex-1 h-9 rounded-lg border text-sm font-bold transition-colors duration-150"
+                                                class="flex-1 h-9 rounded-lg border text-base font-bold transition-colors duration-150"
                                                 [class]="
                                                     beforeAfter().confidenceAfter === n
                                                         ? 'border-primary-500 bg-primary-500 text-white'
@@ -434,7 +434,7 @@ const defaultBefore = (): BeforeAfterSection => ({
                                         border border-surface-200 dark:border-surface-700"
                                 >
                                     <div class="flex flex-col items-center gap-1">
-                                        <span class="text-xs text-surface-400 uppercase tracking-wider">Antes</span>
+                                        <span class="text-base text-surface-400 uppercase tracking-wider">Antes</span>
                                         <span
                                             class="text-3xl font-black"
                                             [class]="confidenceDelta() >= 0 ? 'text-emerald-500' : 'text-rose-500'"
@@ -445,7 +445,7 @@ const defaultBefore = (): BeforeAfterSection => ({
                                     <div class="flex-1 flex flex-col items-center gap-1">
                                         <span class="text-2xl">{{ confidenceDelta() >= 0 ? '📈' : '📉' }}</span>
                                         <span
-                                            class="text-sm font-bold"
+                                            class="text-base font-bold"
                                             [class]="
                                                 confidenceDelta() >= 0
                                                     ? 'text-emerald-600 dark:text-emerald-400'
@@ -456,7 +456,7 @@ const defaultBefore = (): BeforeAfterSection => ({
                                         </span>
                                     </div>
                                     <div class="flex flex-col items-center gap-1">
-                                        <span class="text-xs text-surface-400 uppercase tracking-wider">Depois</span>
+                                        <span class="text-base text-surface-400 uppercase tracking-wider">Depois</span>
                                         <span
                                             class="text-3xl font-black"
                                             [class]="confidenceDelta() >= 0 ? 'text-emerald-500' : 'text-rose-500'"
@@ -469,7 +469,7 @@ const defaultBefore = (): BeforeAfterSection => ({
 
                             <!-- 27. Refletiu sobre novos aspectos -->
                             <div class="flex flex-col gap-2">
-                                <p class="text-sm font-semibold text-surface-800 dark:text-surface-200">
+                                <p class="text-base font-semibold text-surface-800 dark:text-surface-200">
                                     27. Em comparação com sua forma habitual de revisar requisitos, a ferramenta fez
                                     você refletir sobre aspectos que normalmente não avaliava?
                                     <span class="text-rose-500 ml-0.5">*</span>
@@ -479,7 +479,7 @@ const defaultBefore = (): BeforeAfterSection => ({
                                         <button
                                             type="button"
                                             (click)="setBeforeAfter('reflectedOnNewAspects', opt.value)"
-                                            class="flex-1 py-2.5 rounded-lg border text-sm font-medium transition-colors duration-150"
+                                            class="flex-1 py-2.5 rounded-lg border text-base font-medium transition-colors duration-150"
                                             [class]="
                                                 beforeAfter().reflectedOnNewAspects === opt.value
                                                     ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300'
@@ -494,13 +494,13 @@ const defaultBefore = (): BeforeAfterSection => ({
 
                             <!-- 28. Continuará usando os critérios -->
                             <div class="flex flex-col gap-3">
-                                <p class="text-sm font-semibold text-surface-800 dark:text-surface-200">
+                                <p class="text-base font-semibold text-surface-800 dark:text-surface-200">
                                     28. Você acredita que continuará utilizando esses critérios de qualidade mesmo sem a
                                     ferramenta?
                                     <span class="text-rose-500 ml-0.5">*</span>
                                 </p>
                                 <div class="flex flex-col gap-1">
-                                    <div class="flex justify-between text-xs text-surface-400">
+                                    <div class="flex justify-between text-base text-surface-400">
                                         <span>Discordo totalmente</span><span>Concordo totalmente</span>
                                     </div>
                                     <div class="flex gap-2">
@@ -508,7 +508,7 @@ const defaultBefore = (): BeforeAfterSection => ({
                                             <button
                                                 type="button"
                                                 (click)="setBeforeAfter('willUseWithoutTool', n)"
-                                                class="flex-1 h-9 rounded-lg border text-sm font-bold transition-colors duration-150"
+                                                class="flex-1 h-9 rounded-lg border text-base font-bold transition-colors duration-150"
                                                 [class]="
                                                     beforeAfter().willUseWithoutTool === n
                                                         ? 'border-primary-500 bg-primary-500 text-white'
@@ -543,7 +543,7 @@ const defaultBefore = (): BeforeAfterSection => ({
 
                     <div class="flex items-center gap-3">
                         @if (!canAdvance()) {
-                            <span class="text-xs text-surface-400 hidden sm:block">
+                            <span class="text-base text-surface-400 hidden sm:block">
                                 Preencha os campos obrigatórios
                             </span>
                         }
@@ -562,7 +562,7 @@ const defaultBefore = (): BeforeAfterSection => ({
                 <!-- Template reutilizável: linha Likert -->
                 <ng-template #likertRow let-item let-idx="idx" let-value="value" let-onSelect="onSelect">
                     <div class="py-4 border-b border-surface-100 dark:border-surface-800 last:border-0">
-                        <p class="text-sm text-surface-800 dark:text-surface-200 leading-relaxed mb-3">
+                        <p class="text-base text-surface-800 dark:text-surface-200 leading-relaxed mb-3">
                             <span class="font-mono text-surface-400 mr-1.5">{{ idx }}.</span>
                             {{ item.label }}
                             <span class="text-rose-500 ml-0.5">*</span>
@@ -572,7 +572,7 @@ const defaultBefore = (): BeforeAfterSection => ({
                                 <button
                                     type="button"
                                     (click)="onSelect(item.field, n)"
-                                    class="flex-1 h-9 rounded-lg border text-sm font-bold transition-colors duration-150"
+                                    class="flex-1 h-9 rounded-lg border text-base font-bold transition-colors duration-150"
                                     [class]="
                                         value === n
                                             ? 'border-primary-500 bg-primary-500 text-white'

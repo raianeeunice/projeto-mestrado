@@ -10,7 +10,7 @@
     <!-- ── Seção 1: História de Usuário ───────────────────── -->
     <div class="card flex flex-col gap-5">
         <div class="flex items-center gap-2">
-            <span class="font-mono text-sm text-primary-500 tracking-[0.18em] uppercase"> 01 </span>
+            <span class="font-mono text-base text-primary-500 tracking-[0.18em] uppercase"> 01 </span>
             <span class="text-base font-semibold text-surface-900 dark:text-surface-0"> História de Usuário </span>
             <div class="h-px flex-1 bg-surface-200 dark:bg-surface-700"></div>
         </div>
@@ -29,7 +29,7 @@
                 placeholder="Ex: Recuperação de senha por e-mail"
                 [(ngModel)]="story.titulo"
             />
-            <span class="text-sm text-surface-400 dark:text-surface-500">
+            <span class="text-base text-surface-400 dark:text-surface-500">
                 Um nome curto e descritivo para identificar esta história.
             </span>
         </div>
@@ -46,7 +46,7 @@
             >
                 <!-- Como -->
                 <div class="flex items-center gap-3">
-                    <span class="font-mono text-sm font-bold text-primary-500 w-20 shrink-0 text-right"> Como </span>
+                    <span class="font-mono text-base font-bold text-primary-500 w-20 shrink-0 text-right"> Como </span>
                     <input
                         pInputText
                         class="p-10"
@@ -60,7 +60,7 @@
 
                 <!-- Eu quero -->
                 <div class="flex items-center gap-3">
-                    <span class="font-mono text-sm font-bold text-primary-500 w-20 shrink-0 text-right">
+                    <span class="font-mono text-base font-bold text-primary-500 w-20 shrink-0 text-right">
                         Eu quero
                     </span>
                     <input
@@ -76,7 +76,7 @@
 
                 <!-- Para -->
                 <div class="flex items-center gap-3">
-                    <span class="font-mono text-sm font-bold text-primary-500 w-20 shrink-0 text-right"> Para </span>
+                    <span class="font-mono text-base font-bold text-primary-500 w-20 shrink-0 text-right"> Para </span>
                     <input
                         pInputText
                         class="p-10"
@@ -110,10 +110,10 @@
     <!-- ── Seção 2: Critérios de Aceite ───────────────────── -->
     <div class="card flex flex-col gap-5">
         <div class="flex items-center gap-2">
-            <span class="font-mono text-sm text-primary-500 tracking-[0.18em] uppercase"> 02 </span>
+            <span class="font-mono text-base text-primary-500 tracking-[0.18em] uppercase"> 02 </span>
             <span class="text-base font-semibold text-surface-900 dark:text-surface-0"> Critérios de Aceite </span>
             <div class="h-px flex-1 bg-surface-200 dark:bg-surface-700"></div>
-            <span class="text-sm text-surface-400 dark:text-surface-500">
+            <span class="text-base text-surface-400 dark:text-surface-500">
                 {{ acceptanceCriteria().length }} adicionado{{ acceptanceCriteria().length !== 1 ? 's' : '' }}
             </span>
         </div>
@@ -124,7 +124,7 @@
             @for (criterion of acceptanceCriteria(); track criterion.id; let i = $index) {
             <div class="flex items-start gap-3">
                 <span
-                    class="font-mono text-sm font-bold text-surface-400 dark:text-surface-600 w-6 text-right shrink-0 mt-3"
+                    class="font-mono text-base font-bold text-surface-400 dark:text-surface-600 w-6 text-right shrink-0 mt-3"
                 >
                     {{ i + 1 }}
                 </span>
@@ -169,9 +169,9 @@
     <!-- ── Seção 3: Contexto ───────────────────────────────── -->
     <div class="card flex flex-col gap-5">
         <div class="flex items-center gap-2">
-            <span class="font-mono text-sm text-primary-500 tracking-[0.18em] uppercase"> 03 </span>
+            <span class="font-mono text-base text-primary-500 tracking-[0.18em] uppercase"> 03 </span>
             <span class="text-base font-semibold text-surface-900 dark:text-surface-0">
-                Contexto <span class="text-surface-400 dark:text-surface-600 font-normal text-sm">(opcional)</span>
+                Contexto <span class="text-surface-400 dark:text-surface-600 font-normal text-base">(opcional)</span>
             </span>
             <div class="h-px flex-1 bg-surface-200 dark:bg-surface-700"></div>
         </div>
@@ -189,7 +189,7 @@
                 placeholder="Ex: e-commerce, saúde, financeiro, educação..."
                 [(ngModel)]="context.dominio"
             />
-            <span class="text-sm text-surface-400 dark:text-surface-500">
+            <span class="text-base text-surface-400 dark:text-surface-500">
                 Ajuda o avaliador a entender o contexto e usar terminologia adequada.
             </span>
         </div>
@@ -227,7 +227,7 @@
             </div>
             }
 
-            <span class="text-sm text-surface-400 dark:text-surface-500">
+            <span class="text-base text-surface-400 dark:text-surface-500">
                 Termos específicos do domínio que o avaliador deve conhecer.
             </span>
         </div>
@@ -236,7 +236,7 @@
     <!-- ── Seção 4: Opções de Avaliação ───────────────────── -->
     <div class="card flex flex-col gap-5">
         <div class="flex items-center gap-2">
-            <span class="font-mono text-sm text-primary-500 tracking-[0.18em] uppercase"> 04 </span>
+            <span class="font-mono text-base text-primary-500 tracking-[0.18em] uppercase"> 04 </span>
             <span class="text-base font-semibold text-surface-900 dark:text-surface-0"> Opções de Avaliação </span>
             <div class="h-px flex-1 bg-surface-200 dark:bg-surface-700"></div>
         </div>
@@ -301,7 +301,7 @@
                     [(ngModel)]="options.nivelRigor"
                     placeholder="Selecione o rigor"
                 />
-                <span class="text-sm text-surface-400 dark:text-surface-500">
+                <span class="text-base text-surface-400 dark:text-surface-500">
                     Define o quão exigente será a avaliação dos critérios.
                 </span>
             </div>
@@ -318,7 +318,7 @@
                     [(ngModel)]="options.idioma"
                     placeholder="Selecione o idioma"
                 />
-                <span class="text-sm text-surface-400 dark:text-surface-500">
+                <span class="text-base text-surface-400 dark:text-surface-500">
                     Idioma em que o relatório de análise será gerado.
                 </span>
             </div>
@@ -339,7 +339,7 @@
     ></button>
 
     <div class="flex items-center gap-3 py-4">
-        <span class="text-sm text-surface-400 dark:text-surface-500">
+        <span class="text-base text-surface-400 dark:text-surface-500">
             @if (!isFormValid()) { Preencha os campos obrigatórios para continuar }
         </span>
         <button
@@ -353,7 +353,3 @@
         ></button>
     </div>
 </section>
-
-@if (showConsentModal()) {
-<app-lgpd-consent-modal (decided)="onConsentDecision($event)" />
-}

@@ -1,38 +1,66 @@
 import { Routes } from '@angular/router';
 import { dataConsentGuard } from './app/guards/data-consent.guard';
+import { onboardingCompletedGuard } from './app/guards/onboarding-consent.guard';
 import { AppLayout } from './app/layout/component/app.layout';
 import { AnalysisResultComponent } from './app/pages/analyze-user-story-result/analyze-user-story-result';
-import { Dashboard } from './app/pages/dashboard/dashboard';
-import { NotFound } from './app/pages/notfound/notfound';
+import { authGuard } from './core/auth/auth.guard';
 
 export const appRoutes: Routes = [
     {
         path: '',
         component: AppLayout,
         children: [
-            // Rota inicial: manda direto para o formulário de análise
-            { path: '', redirectTo: 'analyze-user-story', pathMatch: 'full' },
+            {
+                path: '',
+                redirectTo: 'analyze-user-story',
+                pathMatch: 'full'
+            },
+
             {
                 path: 'analyze-user-story',
+                canActivate: [authGuard, onboardingCompletedGuard],
                 loadComponent: () =>
                     import('./app/pages/analyze-user-story/analyze-user-story').then((c) => c.AnalyzeUserStory)
             },
-            // Histórico/listagem — só acessível após consentimento LGPD
-            { path: 'dashboard', component: Dashboard, canActivate: [dataConsentGuard] },
+
+            {
+                path: 'dashboard',
+                canActivate: [authGuard, onboardingCompletedGuard, dataConsentGuard],
+                loadComponent: () => import('./app/pages/dashboard/dashboard').then((c) => c.Dashboard)
+            },
+
             {
                 path: 'table',
-                loadComponent: () => import('./app/pages/table-list-results/tabledemo').then((c) => c.UserStoriesList),
-                canActivate: [dataConsentGuard]
+                canActivate: [authGuard, onboardingCompletedGuard, dataConsentGuard],
+                loadComponent: () => import('./app/pages/table-list-results/tabledemo').then((c) => c.UserStoriesList)
             },
-            { path: 'documentation', loadChildren: () => import('./app/pages/documentation/documentation.routes') },
 
-            // O resultado de UMA análise específica sempre pode ser visto — o consentimento
-            // controla apenas o acesso ao HISTÓRICO salvo (dashboard/listagem), não o
-            // resultado que o próprio usuário acabou de gerar nesta sessão.
-            { path: 'analysis/:id', component: AnalysisResultComponent }
+            {
+                path: 'documentation',
+                canActivate: [authGuard],
+                loadChildren: () => import('./app/pages/documentation/documentation.routes')
+            },
+
+            {
+                path: 'analysis/:id',
+                canActivate: [authGuard, onboardingCompletedGuard],
+                component: AnalysisResultComponent
+            }
         ]
     },
-    { path: 'notfound', component: NotFound },
-    { path: 'auth', loadChildren: () => import('./app/pages/auth/auth.routes') },
-    { path: '**', redirectTo: '/notfound' }
+
+    {
+        path: 'notfound',
+        loadComponent: () => import('./app/pages/notfound/notfound').then((c) => c.NotFound)
+    },
+
+    {
+        path: 'auth',
+        loadChildren: () => import('./app/pages/auth/auth.routes')
+    },
+
+    {
+        path: '**',
+        redirectTo: '/notfound'
+    }
 ];

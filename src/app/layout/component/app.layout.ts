@@ -1,6 +1,11 @@
 import { LayoutService } from '@/app/layout/service/layout.service';
-import { OnboardingComponent } from '@/app/pages/onboarding/onboarding.component';
+import { LgpdConsentModalComponent } from '@/app/pages/lgpd/lgpd-consent-modal';
+import { OnboardingComponent } from '@/app/pages/onboarding/onboarding';
+import { PostUsageComponent } from '@/app/pages/post-usage/post-usage.component';
+import { LgpdConsentService } from '@/app/pages/service/lgpd-consent.service';
 import { OnboardingService } from '@/app/pages/service/onboarding.service';
+import { SessionService } from '@/app/pages/service/session.service';
+import { AuthService } from '@/core/auth/auth.service';
 import { NgClass } from '@angular/common';
 import { Component, computed, effect, inject } from '@angular/core';
 import { RouterModule } from '@angular/router';
@@ -11,7 +16,16 @@ import { AppTopbar } from './app.topbar';
 @Component({
     selector: 'app-layout',
     standalone: true,
-    imports: [AppTopbar, AppSidebar, RouterModule, AppFooter, OnboardingComponent, NgClass],
+    imports: [
+        AppTopbar,
+        AppSidebar,
+        RouterModule,
+        AppFooter,
+        OnboardingComponent,
+        PostUsageComponent,
+        LgpdConsentModalComponent,
+        NgClass
+    ],
     template: `
         <div class="layout-wrapper" [ngClass]="containerClass()">
             <app-topbar />
@@ -25,34 +39,25 @@ import { AppTopbar } from './app.topbar';
             <div class="layout-mask"></div>
         </div>
 
-        <!-- Onboarding: exibido apenas na primeira visita -->
-        @if (showOnboarding()) {
-            <app-onboarding (completed)="onOnboardingCompleted()" />
+        @if (auth.user() && dataLoaded()) {
+            @if (onboarding.shouldShowOnboarding()) {
+                <app-onboarding />
+            } @else if (onboarding.shouldRequestConsent() && !lgpd.hasDecided()) {
+                <app-lgpd-consent-modal />
+            } @else if (session.shouldShowPostUsage()) {
+                <app-post-usage />
+            }
         }
     `
 })
 export class AppLayout {
-    private readonly layoutService = inject(LayoutService);
-    private readonly onboardingService = inject(OnboardingService);
+    readonly layoutService = inject(LayoutService);
+    readonly auth = inject(AuthService);
+    readonly onboarding = inject(OnboardingService);
+    readonly lgpd = inject(LgpdConsentService);
+    readonly session = inject(SessionService);
 
-    // Expõe o signal do serviço ao template
-    readonly showOnboarding = this.onboardingService.shouldShowOnboarding;
-
-    onOnboardingCompleted(): void {
-        // O serviço já persiste internamente via save().
-        // O signal shouldShowOnboarding atualiza automaticamente.
-    }
-
-    constructor() {
-        effect(() => {
-            const state = this.layoutService.layoutState();
-            if (state.mobileMenuActive) {
-                document.body.classList.add('blocked-scroll');
-            } else {
-                document.body.classList.remove('blocked-scroll');
-            }
-        });
-    }
+    readonly dataLoaded = computed(() => this.onboarding.loaded() && this.lgpd.loaded());
 
     containerClass = computed(() => {
         const config = this.layoutService.layoutConfig();
@@ -65,4 +70,24 @@ export class AppLayout {
             'layout-mobile-active': state.mobileMenuActive
         };
     });
+
+    constructor() {
+        effect(() => {
+            const state = this.layoutService.layoutState();
+            document.body.classList.toggle('blocked-scroll', state.mobileMenuActive);
+        });
+
+        effect(() => {
+            const user = this.auth.user();
+            if (user) {
+                this.loadUserData();
+            }
+        });
+    }
+
+    private loadUserData(): void {
+        Promise.all([this.onboarding.loadForUser(), this.lgpd.loadForUser(), this.session.loadForUser()]).catch((err) =>
+            console.error('[AppLayout] loadUserData error:', err)
+        );
+    }
 }

@@ -24,17 +24,25 @@ interface GherkinKeyword {
                 <span class="text-primary-500">Behavior-Driven Development</span>
             </h1>
 
-            <p class="text-surface-500 dark:text-surface-400 text-xl leading-relaxed mb-10 max-w-xl">Descrevendo comportamentos do sistema em uma linguagem que todos entendem.</p>
+            <p class="text-surface-500 dark:text-surface-400 text-xl leading-relaxed mb-10 max-w-xl">
+                Descrevendo comportamentos do sistema em uma linguagem que todos entendem.
+            </p>
 
             <div class="flex flex-col gap-8">
                 <p class="text-surface-700 dark:text-surface-300 text-base leading-relaxed">
-                    O <strong class="text-surface-900 dark:text-surface-0 font-semibold">BDD (Behavior-Driven Development)</strong>, ou Desenvolvimento Orientado a Comportamento, é uma abordagem muito utilizada em projetos ágeis. Seu objetivo é
-                    aproximar pessoas técnicas e não técnicas por meio de uma linguagem simples e compreensível para todos.
+                    O
+                    <strong class="text-surface-900 dark:text-surface-0 font-semibold"
+                        >BDD (Behavior-Driven Development)</strong
+                    >, ou Desenvolvimento Orientado a Comportamento, é uma abordagem muito utilizada em projetos ágeis.
+                    Seu objetivo é aproximar pessoas técnicas e não técnicas por meio de uma linguagem simples e
+                    compreensível para todos.
                 </p>
 
                 <!-- Palavras-chave Gherkin -->
                 <div class="flex flex-col gap-3">
-                    <p class="text-surface-900 dark:text-surface-0 text-base font-semibold">A estrutura de um cenário BDD usa três palavras-chave:</p>
+                    <p class="text-surface-900 dark:text-surface-0 text-base font-semibold">
+                        A estrutura de um cenário BDD usa três palavras-chave:
+                    </p>
 
                     @for (kw of gherkinKeywords; track kw.keyword) {
                         <div
@@ -78,11 +86,11 @@ interface GherkinKeyword {
                                 <div class="w-3 h-3 rounded-full bg-amber-400 opacity-80"></div>
                                 <div class="w-3 h-3 rounded-full bg-emerald-500 opacity-80"></div>
                             </div>
-                            <span class="font-mono text-xs text-surface-400 ml-2"> login.feature </span>
+                            <span class="font-mono text-base text-surface-400 ml-2"> login.feature </span>
                         </div>
 
                         <!-- Corpo do cenário -->
-                        <div class="bg-surface-900 dark:bg-surface-950 px-5 py-4 font-mono text-sm leading-loose">
+                        <div class="bg-surface-900 dark:bg-surface-950 px-5 py-4 font-mono text-base leading-loose">
                             <p class="text-surface-400 mb-2"># Funcionalidade: Autenticação de usuário</p>
                             @for (line of scenarioLines; track line.text) {
                                 <div class="flex items-start gap-2">
@@ -109,10 +117,10 @@ interface GherkinKeyword {
                             >
                                 <span class="text-xl shrink-0">{{ benefit.icon }}</span>
                                 <div>
-                                    <p class="text-sm font-semibold text-surface-900 dark:text-surface-0 mb-0.5">
+                                    <p class="text-base font-semibold text-surface-900 dark:text-surface-0 mb-0.5">
                                         {{ benefit.label }}
                                     </p>
-                                    <p class="text-sm text-surface-500 dark:text-surface-400 leading-relaxed">
+                                    <p class="text-base text-surface-500 dark:text-surface-400 leading-relaxed">
                                         {{ benefit.detail }}
                                     </p>
                                 </div>
@@ -130,7 +138,8 @@ interface GherkinKeyword {
                 >
                     <span class="text-primary-500 text-xl shrink-0 mt-0.5" aria-hidden="true">✦</span>
                     <p class="text-primary-900 dark:text-primary-200 text-base leading-relaxed">
-                        Essa abordagem reduz ambiguidades e ajuda a garantir que todos tenham o mesmo entendimento sobre o funcionamento do sistema — antes mesmo de escrever código.
+                        Essa abordagem reduz ambiguidades e ajuda a garantir que todos tenham o mesmo entendimento sobre
+                        o funcionamento do sistema — antes mesmo de escrever código.
                     </p>
                 </div>
             </div>
@@ -142,7 +151,8 @@ export class BDD {
         {
             keyword: 'Dado',
             role: 'Contexto inicial',
-            description: 'Define o estado do sistema antes da ação. Descreve as pré-condições necessárias para o cenário.',
+            description:
+                'Define o estado do sistema antes da ação. Descreve as pré-condições necessárias para o cenário.',
             bgClass: 'bg-violet-100 dark:bg-violet-900/40',
             keywordClass: 'text-violet-700 dark:text-violet-300'
         },
@@ -156,7 +166,8 @@ export class BDD {
         {
             keyword: 'Então',
             role: 'Resultado esperado',
-            description: 'Define o resultado ou comportamento que deve ocorrer após a ação — o critério de aceite verificável.',
+            description:
+                'Define o resultado ou comportamento que deve ocorrer após a ação — o critério de aceite verificável.',
             bgClass: 'bg-emerald-100 dark:bg-emerald-900/40',
             keywordClass: 'text-emerald-700 dark:text-emerald-300'
         }

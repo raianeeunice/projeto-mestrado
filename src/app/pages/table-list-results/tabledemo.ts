@@ -326,7 +326,7 @@ function criticalInvestCriteria(inv: ApiInvestAnalysis): string[] {
             <div class="flex items-start justify-between p-6 pb-4">
                 <div>
                     <div class="font-semibold text-xl mb-1">Histórias Avaliadas</div>
-                    <p class="text-surface-500 dark:text-surface-400 text-sm m-0">
+                    <p class="text-surface-500 dark:text-surface-400 text-base m-0">
                         {{ response()?.total ?? 0 }} histórias · {{ approvedCount() }} aprovadas ·
                         {{ rejectedCount() }} reprovadas
                     </p>
@@ -379,7 +379,7 @@ function criticalInvestCriteria(inv: ApiInvestAnalysis): string[] {
 
             <!-- ── Área scrollável da tabela ── -->
             <div class="stories-table-wrapper">
-                <table class="w-full border-collapse text-sm">
+                <table class="w-full border-collapse text-base">
                     <!-- Cabeçalho fixo -->
                     <thead
                         class="sticky top-0 z-10 bg-surface-50 dark:bg-surface-800
@@ -474,7 +474,7 @@ function criticalInvestCriteria(inv: ApiInvestAnalysis): string[] {
                                 <td colspan="8" class="text-center py-20">
                                     <div class="flex flex-col items-center gap-3 text-surface-400">
                                         <i class="pi pi-inbox text-4xl"></i>
-                                        <span class="text-sm">Nenhuma história encontrada.</span>
+                                        <span class="text-base">Nenhuma história encontrada.</span>
                                         @if (searchTerm || selectedStatus !== null) {
                                             <button
                                                 pButton
@@ -495,7 +495,7 @@ function criticalInvestCriteria(inv: ApiInvestAnalysis): string[] {
                                 >
                                     <!-- ID -->
                                     <td class="px-4 py-3">
-                                        <span class="font-mono text-xs font-semibold text-primary-500">
+                                        <span class="font-mono text-base font-semibold text-primary-500">
                                             {{ item.analysisId }}
                                         </span>
                                     </td>
@@ -503,7 +503,7 @@ function criticalInvestCriteria(inv: ApiInvestAnalysis): string[] {
                                     <!-- Narrativa + critérios críticos -->
                                     <td class="px-4 py-3">
                                         <div class="flex flex-col gap-1.5">
-                                            <span class="text-sm text-surface-800 dark:text-surface-100 leading-snug">
+                                            <span class="text-base text-surface-800 dark:text-surface-100 leading-snug">
                                                 {{ item.improvedStory.narrativa }}
                                             </span>
                                             @if (getCritical(item).length > 0) {
@@ -525,7 +525,9 @@ function criticalInvestCriteria(inv: ApiInvestAnalysis): string[] {
 
                                     <!-- Data -->
                                     <td class="px-4 py-3">
-                                        <span class="text-sm text-surface-500 dark:text-surface-400 whitespace-nowrap">
+                                        <span
+                                            class="text-base text-surface-500 dark:text-surface-400 whitespace-nowrap"
+                                        >
                                             {{ item.createdAt | date: 'dd/MM/yyyy' }}
                                         </span>
                                     </td>
@@ -534,7 +536,7 @@ function criticalInvestCriteria(inv: ApiInvestAnalysis): string[] {
                                     <td class="px-4 py-3">
                                         <div class="flex flex-col items-center gap-1">
                                             <span
-                                                class="text-sm font-bold"
+                                                class="text-base font-bold"
                                                 [style.color]="scoreHex(getInvestScore(item))"
                                             >
                                                 {{ getInvestScore(item) }}%
@@ -554,7 +556,10 @@ function criticalInvestCriteria(inv: ApiInvestAnalysis): string[] {
                                     <!-- BDD -->
                                     <td class="px-4 py-3">
                                         <div class="flex flex-col items-center gap-1">
-                                            <span class="text-sm font-bold" [style.color]="scoreHex(getBddScore(item))">
+                                            <span
+                                                class="text-base font-bold"
+                                                [style.color]="scoreHex(getBddScore(item))"
+                                            >
                                                 {{ getBddScore(item) }}%
                                             </span>
                                             <div
@@ -573,7 +578,7 @@ function criticalInvestCriteria(inv: ApiInvestAnalysis): string[] {
                                     <td class="px-4 py-3 text-center">
                                         <span
                                             class="inline-flex items-center justify-center
-                                                     w-10 h-10 rounded-full text-xs font-black border-2"
+                                                     w-10 h-10 rounded-full text-base font-black border-2"
                                             [style.border-color]="scoreHex(item.summary.overallScore)"
                                             [style.color]="scoreHex(item.summary.overallScore)"
                                         >
@@ -585,7 +590,7 @@ function criticalInvestCriteria(inv: ApiInvestAnalysis): string[] {
                                     <td class="px-4 py-3 text-center">
                                         @if (item.status === 'completed') {
                                             <span
-                                                class="inline-flex items-center gap-1 text-xs font-semibold
+                                                class="inline-flex items-center gap-1 text-base font-semibold
                                                          px-2.5 py-1 rounded-full
                                                          bg-green-50 dark:bg-green-900/20
                                                          text-green-700 dark:text-green-400"
@@ -594,7 +599,7 @@ function criticalInvestCriteria(inv: ApiInvestAnalysis): string[] {
                                             </span>
                                         } @else {
                                             <span
-                                                class="inline-flex items-center gap-1 text-xs font-semibold
+                                                class="inline-flex items-center gap-1 text-base font-semibold
                                                          px-2.5 py-1 rounded-full
                                                          bg-red-50 dark:bg-red-900/20
                                                          text-red-700 dark:text-red-400"

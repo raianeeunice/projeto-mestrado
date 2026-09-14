@@ -16,18 +16,24 @@ import { RequirementsLayout } from './requirements-layout';
                 <span class="text-primary-500">Usuário</span>
             </h1>
 
-            <p class="text-surface-500 dark:text-surface-400 text-xl leading-relaxed mb-10 max-w-xl">Requisitos mais simples, objetivos e focados em quem realmente importa.</p>
+            <p class="text-surface-500 dark:text-surface-400 text-xl leading-relaxed mb-10 max-w-xl">
+                Requisitos mais simples, objetivos e focados em quem realmente importa.
+            </p>
 
             <div class="flex flex-col gap-8">
                 <p class="text-surface-700 dark:text-surface-300 text-base leading-relaxed">
-                    Com a popularização das metodologias ágeis, surgiram formas mais leves e flexíveis de documentar requisitos. Uma das mais utilizadas atualmente são as
+                    Com a popularização das metodologias ágeis, surgiram formas mais leves e flexíveis de documentar
+                    requisitos. Uma das mais utilizadas atualmente são as
                     <strong class="text-surface-900 dark:text-surface-0 font-semibold"> Histórias de Usuário </strong>
-                    (User Stories). Em vez de documentos longos e complexos, elas descrevem necessidades de forma simples e focada no valor para o usuário.
+                    (User Stories). Em vez de documentos longos e complexos, elas descrevem necessidades de forma
+                    simples e focada no valor para o usuário.
                 </p>
 
                 <!-- Formato padrão -->
                 <div class="flex flex-col gap-3">
-                    <p class="text-surface-900 dark:text-surface-0 text-base font-semibold">O formato mais conhecido é:</p>
+                    <p class="text-surface-900 dark:text-surface-0 text-base font-semibold">
+                        O formato mais conhecido é:
+                    </p>
 
                     <div
                         class="bg-surface-100 dark:bg-surface-800
@@ -37,7 +43,7 @@ import { RequirementsLayout } from './requirements-layout';
                         @for (line of formatLines; track line.role) {
                             <div class="flex items-start gap-3">
                                 <span
-                                    class="text-xs font-mono font-bold uppercase tracking-wider
+                                    class="text-base font-mono font-bold uppercase tracking-wider
                                              text-surface-400 dark:text-surface-500
                                              w-20 shrink-0 pt-0.5"
                                 >
@@ -63,7 +69,7 @@ import { RequirementsLayout } from './requirements-layout';
                         @for (line of exampleLines; track line.role) {
                             <div class="flex items-start gap-3">
                                 <span
-                                    class="text-xs font-mono font-bold uppercase tracking-wider
+                                    class="text-base font-mono font-bold uppercase tracking-wider
                                              text-primary-400 dark:text-primary-500
                                              w-20 shrink-0 pt-0.5"
                                 >
@@ -86,7 +92,8 @@ import { RequirementsLayout } from './requirements-layout';
                 >
                     <span class="text-orange-500 text-xl shrink-0 mt-0.5" aria-hidden="true">💡</span>
                     <p class="text-amber-900 dark:text-amber-200 text-base leading-relaxed">
-                        Esse formato facilita a comunicação entre desenvolvedores, clientes e demais participantes do projeto, tornando os requisitos mais fáceis de entender e discutir.
+                        Esse formato facilita a comunicação entre desenvolvedores, clientes e demais participantes do
+                        projeto, tornando os requisitos mais fáceis de entender e discutir.
                     </p>
                 </div>
             </div>

@@ -14,14 +14,14 @@ import { TagModule } from 'primeng/tag';
             <div class="flex items-center justify-between mb-6">
                 <div>
                     <span
-                        class="text-surface-500 dark:text-surface-400 font-medium block mb-1 text-sm uppercase tracking-wider"
+                        class="text-surface-500 dark:text-surface-400 font-medium block mb-1 text-base uppercase tracking-wider"
                     >
                         Radar {{ title }}
                     </span>
                     <span class="text-2xl font-bold text-surface-900 dark:text-surface-0">
                         {{ overallScore() }}%
                         <span
-                            class="text-sm font-normal ml-1"
+                            class="text-base font-normal ml-1"
                             [class]="
                                 overallScore() >= 80
                                     ? 'text-green-500'
@@ -37,9 +37,9 @@ import { TagModule } from 'primeng/tag';
                 <!-- Badge de critérios críticos -->
                 @if (criticalCount() > 0) {
                     <span
-                        class="bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-xs font-semibold px-3 py-1.5 rounded-full flex items-center gap-1"
+                        class="bg-red-50 dark:bg-red-900/20 text-red-600 dark:text-red-400 text-base font-semibold px-3 py-1.5 rounded-full flex items-center gap-1"
                     >
-                        <i class="pi pi-exclamation-triangle text-xs"></i>
+                        <i class="pi pi-exclamation-triangle text-base"></i>
                         {{ criticalCount() }} crítico{{ criticalCount() > 1 ? 's' : '' }}
                     </span>
                 }
@@ -58,16 +58,16 @@ import { TagModule } from 'primeng/tag';
                                 ></span>
                                 <div>
                                     <span
-                                        class="font-medium text-surface-800 dark:text-surface-100 text-sm leading-none block"
+                                        class="font-medium text-surface-800 dark:text-surface-100 text-base leading-none block"
                                     >
                                         {{ item.title }}
                                     </span>
-                                    <span class="text-surface-400 text-xs">{{ item.subtitle }}</span>
+                                    <span class="text-surface-400 text-base">{{ item.subtitle }}</span>
                                 </div>
                                 <!-- Alerta de crítico -->
                                 @if (item.value < 70) {
                                     <i
-                                        class="pi pi-exclamation-circle text-red-500 text-xs"
+                                        class="pi pi-exclamation-circle text-red-500 text-base"
                                         title="Critério abaixo do limite"
                                     ></i>
                                 }
@@ -77,7 +77,7 @@ import { TagModule } from 'primeng/tag';
                                 <!-- Indicador de tendência -->
                                 @if (item.trend !== undefined) {
                                     <span
-                                        class="text-xs font-medium flex items-center gap-0.5"
+                                        class="text-base font-medium flex items-center gap-0.5"
                                         [class]="
                                             item.trend > 0
                                                 ? 'text-green-500'
@@ -94,7 +94,7 @@ import { TagModule } from 'primeng/tag';
                                                       ? 'pi pi-arrow-down'
                                                       : 'pi pi-minus'
                                             "
-                                            class="text-xs"
+                                            class="text-base"
                                         ></i>
                                         @if (item.trend !== 0) {
                                             {{ item.trend > 0 ? '+' : '' }}{{ item.trend }}%
@@ -103,7 +103,7 @@ import { TagModule } from 'primeng/tag';
                                 }
                                 <!-- Score com cor dinâmica -->
                                 <span
-                                    class="text-sm font-bold min-w-[2.5rem] text-right"
+                                    class="text-base font-bold min-w-[2.5rem] text-right"
                                     [style.color]="colorMap[item.color]"
                                 >
                                     {{ item.value }}%

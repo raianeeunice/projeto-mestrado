@@ -26,11 +26,14 @@ interface InvestItem {
                 <span class="text-primary-500">INVEST</span>
             </h1>
 
-            <p class="text-surface-500 dark:text-surface-400 text-xl leading-relaxed mb-10 max-w-xl">Como identificar boas histórias de usuário.</p>
+            <p class="text-surface-500 dark:text-surface-400 text-xl leading-relaxed mb-10 max-w-xl">
+                Como identificar boas histórias de usuário.
+            </p>
 
             <div class="flex flex-col gap-8">
                 <p class="text-surface-700 dark:text-surface-300 text-base leading-relaxed">
-                    Nem toda história de usuário possui boa qualidade. Para ajudar nessa avaliação, existe o princípio INVEST — um conjunto de critérios para verificar se uma história está bem escrita.
+                    Nem toda história de usuário possui boa qualidade. Para ajudar nessa avaliação, existe o princípio
+                    INVEST — um conjunto de critérios para verificar se uma história está bem escrita.
                 </p>
 
                 <!-- Acrônimo vertical -->
@@ -60,7 +63,7 @@ interface InvestItem {
                                     >
                                         {{ item.word }}
                                     </span>
-                                    <span class="text-sm text-surface-400 dark:text-surface-500">
+                                    <span class="text-base text-surface-400 dark:text-surface-500">
                                         {{ item.translation }}
                                     </span>
                                 </div>
@@ -80,7 +83,10 @@ interface InvestItem {
                             rounded-xl"
                 >
                     <span class="text-primary-500 text-xl shrink-0 mt-0.5" aria-hidden="true">✦</span>
-                    <p class="text-primary-900 dark:text-primary-200 text-base leading-relaxed">Esses critérios ajudam equipes a criarem requisitos mais claros, organizados e fáceis de implementar.</p>
+                    <p class="text-primary-900 dark:text-primary-200 text-base leading-relaxed">
+                        Esses critérios ajudam equipes a criarem requisitos mais claros, organizados e fáceis de
+                        implementar.
+                    </p>
                 </div>
             </div>
         </app-requirements-layout>

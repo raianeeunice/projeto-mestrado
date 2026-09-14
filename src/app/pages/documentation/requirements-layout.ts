@@ -21,12 +21,17 @@ export interface RequirementsStep {
         >
             <!-- Mobile: contador + barra de progresso -->
             <div class="flex items-center justify-between gap-4 md:hidden">
-                <span class="font-mono text-sm text-primary-500 tracking-widest uppercase shrink-0">{{ currentIndex + 1 }} / {{ steps.length }} </span>
-                <span class="text-sm font-medium text-surface-700 dark:text-surface-200 truncate">
+                <span class="font-mono text-base text-primary-500 tracking-widest uppercase shrink-0"
+                    >{{ currentIndex + 1 }} / {{ steps.length }}
+                </span>
+                <span class="text-base font-medium text-surface-700 dark:text-surface-200 truncate">
                     {{ currentStep?.label }}
                 </span>
                 <div class="w-16 h-1.5 bg-surface-200 dark:bg-surface-700 rounded-full overflow-hidden shrink-0">
-                    <div class="h-full bg-primary-500 rounded-full transition-all duration-500" [style.width.%]="progressPercent"></div>
+                    <div
+                        class="h-full bg-primary-500 rounded-full transition-all duration-500"
+                        [style.width.%]="progressPercent"
+                    ></div>
                 </div>
             </div>
 
@@ -50,7 +55,7 @@ export interface RequirementsStep {
                     >
                         <span
                             class="w-6 h-6 rounded flex items-center justify-center
-                                       text-sm font-mono font-bold shrink-0
+                                       text-base font-mono font-bold shrink-0
                                        transition-colors duration-200"
                             [class.bg-primary-500]="i === currentIndex"
                             [class.text-white]="i === currentIndex"
@@ -67,11 +72,16 @@ export interface RequirementsStep {
                             {{ i + 1 }}
                         </span>
 
-                        <span class="text-sm font-medium">{{ step.shortLabel }}</span>
+                        <span class="text-base font-medium">{{ step.shortLabel }}</span>
                     </button>
 
                     @if (i < steps.length - 1) {
-                        <div class="w-4 h-px shrink-0 transition-colors duration-300" [class.bg-primary-300]="i < currentIndex" [class.bg-surface-300]="i >= currentIndex" [class.dark:bg-surface-600]="i >= currentIndex"></div>
+                        <div
+                            class="w-4 h-px shrink-0 transition-colors duration-300"
+                            [class.bg-primary-300]="i < currentIndex"
+                            [class.bg-surface-300]="i >= currentIndex"
+                            [class.dark:bg-surface-600]="i >= currentIndex"
+                        ></div>
                     }
                 }
             </div>
@@ -89,7 +99,10 @@ export interface RequirementsStep {
         <div class="shrink-0 dark:bg-surface-800 border-t border-surface-200 dark:border-surface-700">
             <!-- Barra de progresso -->
             <div class="h-0.5 bg-surface-200 dark:bg-surface-700">
-                <div class="h-full bg-primary-500 transition-all duration-500 ease-out" [style.width.%]="progressPercent"></div>
+                <div
+                    class="h-full bg-primary-500 transition-all duration-500 ease-out"
+                    [style.width.%]="progressPercent"
+                ></div>
             </div>
 
             <div class="max-w-4xl mx-auto px-6 py-3 flex items-center justify-between gap-4">
@@ -112,7 +125,13 @@ export interface RequirementsStep {
                     [class.text-surface-300]="currentIndex === 0"
                 >
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                        <path d="M10 12L6 8l4-4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        <path
+                            d="M10 12L6 8l4-4"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
                     </svg>
                     <span class="hidden sm:inline">
                         {{ prevStep ? prevStep.shortLabel : 'Anterior' }}
@@ -143,7 +162,13 @@ export interface RequirementsStep {
                     </span>
                     <span class="sm:hidden">Próximo</span>
                     <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
-                        <path d="M6 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+                        <path
+                            d="M6 4l4 4-4 4"
+                            stroke="currentColor"
+                            stroke-width="1.5"
+                            stroke-linecap="round"
+                            stroke-linejoin="round"
+                        />
                     </svg>
                 </button>
             </div>

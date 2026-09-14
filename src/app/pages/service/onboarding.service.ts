@@ -1,56 +1,104 @@
 import { OnboardingData } from '@/app/models/onboarding.model';
-import { Injectable, signal, computed } from '@angular/core';
+import { AuthService } from '@/core/auth/auth.service';
+import { environment } from '@/environments/environments';
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { getApps, initializeApp } from 'firebase/app';
+import { deleteDoc, doc, getDoc, getFirestore, serverTimestamp, setDoc } from 'firebase/firestore';
 
+const ONBOARDING_VERSION = '1.0';
 
-const STORAGE_KEY = 'usq_onboarding_v1';
+const app = getApps().length ? getApps()[0] : initializeApp(environment.firebase);
+
+const db = getFirestore(app);
 
 @Injectable({ providedIn: 'root' })
 export class OnboardingService {
+    private readonly auth = inject(AuthService);
 
-    private readonly _completed = signal<boolean>(this.loadCompleted());
-    private readonly _data      = signal<OnboardingData | null>(this.loadData());
+    private readonly _completed = signal<boolean>(false);
+    private readonly _data = signal<OnboardingData | null>(null);
+    private readonly _loaded = signal<boolean>(false);
+    private readonly _modalDismissed = signal<boolean>(false);
 
-    /** true se o usuário já completou o questionário */
-    readonly completed = computed(() => this._completed());
-
-    /** Dados salvos do questionário */
     readonly data = computed(() => this._data());
+    readonly loaded = computed(() => this._loaded());
+    readonly completed = computed(() => this._completed());
+    readonly pending = computed(() => this._loaded() && !this._completed());
+    readonly shouldShowOnboarding = computed(() => this._loaded() && !this._completed() && !this._modalDismissed());
+    readonly shouldRequestConsent = computed(() => this._loaded() && this._completed());
 
-    /** Deve exibir o modal de onboarding? */
-    readonly shouldShowOnboarding = computed(() => !this._completed());
-
-    save(data: OnboardingData): void {
-        const record = { ...data, completedAt: new Date().toISOString() };
-        try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(record));
-        } catch {
-            // localStorage indisponível — continua sem persistir
-        }
-        this._data.set(record);
-        this._completed.set(true);
+    dismissOnboarding(): void {
+        this._modalDismissed.set(true);
     }
 
-    /** Reseta o estado (útil para testes ou re-exibir o questionário) */
-    reset(): void {
-        localStorage.removeItem(STORAGE_KEY);
+    async loadForUser(): Promise<void> {
+        const uid = this.auth.user()?.uid;
+
+        if (!uid) {
+            this._completed.set(false);
+            this._data.set(null);
+            this._loaded.set(true);
+            return;
+        }
+
+        const ref = doc(db, `users/${uid}/onboarding/prequestionnaire`);
+
+        const snapshot = await getDoc(ref);
+
         this._completed.set(false);
         this._data.set(null);
+        this._modalDismissed.set(false);
+
+        if (snapshot.exists()) {
+            const data = snapshot.data() as OnboardingData & {
+                version?: string;
+            };
+
+            if (data.version === ONBOARDING_VERSION) {
+                this._data.set(data);
+                this._completed.set(true);
+            }
+        }
+
+        this._loaded.set(true);
     }
 
-    private loadCompleted(): boolean {
-        try {
-            return !!localStorage.getItem(STORAGE_KEY);
-        } catch {
-            return false;
+    async save(data: OnboardingData): Promise<void> {
+        const uid = this.auth.user()?.uid;
+
+        if (!uid) {
+            return;
         }
+
+        const record = {
+            ...data,
+            completedAt: new Date().toISOString(),
+            version: ONBOARDING_VERSION,
+            savedAt: serverTimestamp()
+        };
+
+        const ref = doc(db, `users/${uid}/onboarding/prequestionnaire`);
+
+        await setDoc(ref, record);
+
+        this._data.set(data);
+        this._completed.set(true);
+        this._modalDismissed.set(true);
+        this._loaded.set(true);
     }
 
-    private loadData(): OnboardingData | null {
-        try {
-            const raw = localStorage.getItem(STORAGE_KEY);
-            return raw ? JSON.parse(raw) : null;
-        } catch {
-            return null;
+    async reset(): Promise<void> {
+        const uid = this.auth.user()?.uid;
+
+        if (uid) {
+            const ref = doc(db, `users/${uid}/onboarding/prequestionnaire`);
+
+            await deleteDoc(ref);
         }
+
+        this._completed.set(false);
+        this._data.set(null);
+        this._modalDismissed.set(false);
+        this._loaded.set(true);
     }
 }

@@ -29,16 +29,22 @@ interface RequirementSmell {
                 <span class="text-primary-500">Requisitos</span>
             </h1>
 
-            <p class="text-surface-500 dark:text-surface-400 text-xl leading-relaxed mb-10 max-w-xl">Por que escrever bem um requisito faz toda a diferença no resultado final.</p>
+            <p class="text-surface-500 dark:text-surface-400 text-xl leading-relaxed mb-10 max-w-xl">
+                Por que escrever bem um requisito faz toda a diferença no resultado final.
+            </p>
 
             <div class="flex flex-col gap-8">
                 <p class="text-surface-700 dark:text-surface-300 text-base leading-relaxed">
-                    Requisitos mal escritos podem gerar interpretações diferentes, erros de implementação e muito retrabalho. Por isso, avaliar a qualidade dos requisitos é uma etapa essencial no desenvolvimento de software.
+                    Requisitos mal escritos podem gerar interpretações diferentes, erros de implementação e muito
+                    retrabalho. Por isso, avaliar a qualidade dos requisitos é uma etapa essencial no desenvolvimento de
+                    software.
                 </p>
 
                 <!-- Atributos de qualidade -->
                 <div class="flex flex-col gap-3">
-                    <p class="text-surface-900 dark:text-surface-0 text-base font-semibold">Um requisito de qualidade deve ser:</p>
+                    <p class="text-surface-900 dark:text-surface-0 text-base font-semibold">
+                        Um requisito de qualidade deve ser:
+                    </p>
 
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                         @for (attr of qualityAttributes; track attr.label) {
@@ -53,7 +59,7 @@ interface RequirementSmell {
                                     <p class="text-base font-semibold text-surface-900 dark:text-surface-0 mb-0.5">
                                         {{ attr.label }}
                                     </p>
-                                    <p class="text-sm text-surface-500 dark:text-surface-400 leading-relaxed">
+                                    <p class="text-base text-surface-500 dark:text-surface-400 leading-relaxed">
                                         {{ attr.description }}
                                     </p>
                                 </div>
@@ -69,15 +75,20 @@ interface RequirementSmell {
                             border border-surface-200 dark:border-surface-700
                             rounded-xl"
                 >
-                    <span class="text-surface-400 dark:text-surface-500 text-xl shrink-0 mt-0.5" aria-hidden="true">📋</span>
+                    <span class="text-surface-400 dark:text-surface-500 text-xl shrink-0 mt-0.5" aria-hidden="true"
+                        >📋</span
+                    >
                     <div>
                         <p class="text-surface-900 dark:text-surface-0 text-base font-semibold mb-1">
                             Padrão internacional
-                            <span class="font-mono text-sm font-normal text-primary-500 ml-2"> ISO/IEC/IEEE 29148 </span>
+                            <span class="font-mono text-base font-normal text-primary-500 ml-2">
+                                ISO/IEC/IEEE 29148
+                            </span>
                         </p>
                         <p class="text-surface-600 dark:text-surface-400 text-base leading-relaxed">
-                            Existe um padrão internacional que define boas práticas para escrita e validação de requisitos de software. Ele orienta equipes a produzirem requisitos mais consistentes, rastreáveis e verificáveis ao longo de todo o ciclo
-                            de desenvolvimento.
+                            Existe um padrão internacional que define boas práticas para escrita e validação de
+                            requisitos de software. Ele orienta equipes a produzirem requisitos mais consistentes,
+                            rastreáveis e verificáveis ao longo de todo o ciclo de desenvolvimento.
                         </p>
                     </div>
                 </div>
@@ -85,10 +96,14 @@ interface RequirementSmell {
                 <!-- Requirements Smells -->
                 <div class="flex flex-col gap-3">
                     <div>
-                        <p class="text-surface-900 dark:text-surface-0 text-base font-semibold mb-1">Requirements Smells</p>
+                        <p class="text-surface-900 dark:text-surface-0 text-base font-semibold mb-1">
+                            Requirements Smells
+                        </p>
                         <p class="text-surface-600 dark:text-surface-400 text-base leading-relaxed">
-                            Pesquisadores identificaram problemas recorrentes em requisitos mal escritos, chamados de <em class="not-italic font-semibold text-surface-700 dark:text-surface-300">Requirements Smells</em>. Funcionam como sinais de
-                            alerta que indicam onde um requisito pode ser problemático.
+                            Pesquisadores identificaram problemas recorrentes em requisitos mal escritos, chamados de
+                            <em class="not-italic font-semibold text-surface-700 dark:text-surface-300"
+                                >Requirements Smells</em
+                            >. Funcionam como sinais de alerta que indicam onde um requisito pode ser problemático.
                         </p>
                     </div>
 
@@ -103,10 +118,11 @@ interface RequirementSmell {
                     </div>
 
                     <p
-                        class="text-surface-600 dark:text-surface-400 text-sm leading-relaxed
+                        class="text-surface-600 dark:text-surface-400 text-base leading-relaxed
                                italic border-l-2 border-surface-300 dark:border-surface-600 pl-3"
                     >
-                        Detectar esses problemas cedo ajuda a melhorar significativamente a qualidade do software ainda nas fases iniciais do projeto.
+                        Detectar esses problemas cedo ajuda a melhorar significativamente a qualidade do software ainda
+                        nas fases iniciais do projeto.
                     </p>
                 </div>
 
@@ -119,10 +135,13 @@ interface RequirementSmell {
                 >
                     <span class="text-orange-500 text-xl shrink-0 mt-0.5" aria-hidden="true">⚠</span>
                     <div>
-                        <p class="text-orange-600 dark:text-orange-400 text-base font-semibold mb-1">O custo da qualidade ignorada</p>
+                        <p class="text-orange-600 dark:text-orange-400 text-base font-semibold mb-1">
+                            O custo da qualidade ignorada
+                        </p>
                         <p class="text-amber-900 dark:text-amber-200 text-base leading-relaxed">
-                            Estudos mostram que corrigir um requisito mal definido após a entrega custa até <strong>100 vezes mais</strong> do que corrigi-lo na fase de levantamento. Investir em qualidade de requisitos é, acima de tudo, uma decisão
-                            econômica.
+                            Estudos mostram que corrigir um requisito mal definido após a entrega custa até
+                            <strong>100 vezes mais</strong> do que corrigi-lo na fase de levantamento. Investir em
+                            qualidade de requisitos é, acima de tudo, uma decisão econômica.
                         </p>
                     </div>
                 </div>

@@ -72,12 +72,11 @@ export class Dashboard {
         }
     ];
 
-    // Adicione trend nos itens que já têm histórico:
     investScore: ScoreItems[] = [
         { title: 'Independent', subtitle: 'Independente', value: 91, color: 'green', trend: +2 },
         { title: 'Negotiable', subtitle: 'Negociável', value: 74, color: 'cyan', trend: -3 },
         { title: 'Valuable', subtitle: 'Valorosa', value: 96, color: 'pink', trend: +1 },
-        { title: 'Estimable', subtitle: 'Estimável', value: 63, color: 'orange', trend: +5 }, // crítico!
+        { title: 'Estimable', subtitle: 'Estimável', value: 63, color: 'orange', trend: +5 },
         { title: 'Small', subtitle: 'Pequena', value: 79, color: 'purple', trend: 0 },
         { title: 'Testable', subtitle: 'Testável', value: 87, color: 'teal', trend: +4 }
     ];

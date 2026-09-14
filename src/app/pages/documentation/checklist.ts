@@ -1,4 +1,6 @@
 import { Component } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { Checkbox } from 'primeng/checkbox';
 import { RequirementsLayout } from './requirements-layout';
 
 type Scope = 'Funcionalidade' | 'Cenário' | 'Etapa';
@@ -8,12 +10,13 @@ interface ChecklistItem {
     question: string;
     scope: Scope;
     attribute: string;
+    checked: boolean;
 }
 
 @Component({
     selector: 'app-checklist',
     standalone: true,
-    imports: [RequirementsLayout],
+    imports: [RequirementsLayout, Checkbox, FormsModule],
     template: `
         <app-requirements-layout>
             <h1
@@ -25,24 +28,33 @@ interface ChecklistItem {
                 <span class="text-primary-500">Cenários BDD</span>
             </h1>
 
-            <p class="text-surface-500 dark:text-surface-400 text-xl leading-relaxed mb-10 max-w-xl">Critérios de qualidade para avaliar seus cenários antes de implementá-los.</p>
+            <p class="text-surface-500 dark:text-surface-400 text-xl leading-relaxed mb-10 max-w-xl">
+                Critérios de qualidade para avaliar seus cenários antes de implementá-los.
+            </p>
 
             <div class="flex flex-col gap-8">
                 <p class="text-surface-700 dark:text-surface-300 text-base leading-relaxed">
-                    Assim como acontece com histórias de usuário, cenários BDD também podem ser avaliados com critérios de qualidade. Pesquisadores propuseram checklists com perguntas que ajudam equipes a identificar problemas nos cenários —
-                    especialmente úteis para equipes iniciantes.
+                    Assim como acontece com histórias de usuário, cenários BDD também podem ser avaliados com critérios
+                    de qualidade. Pesquisadores propuseram checklists com perguntas que ajudam equipes a identificar
+                    problemas nos cenários — especialmente úteis para equipes iniciantes.
                 </p>
 
                 <!-- Filtros de escopo -->
                 <div class="flex flex-col gap-3">
                     <div class="flex items-center gap-2 flex-wrap">
-                        <span class="text-sm font-medium text-surface-500 dark:text-surface-400 mr-1"> Filtrar por escopo: </span>
+                        <span class="text-base font-medium text-surface-500 dark:text-surface-400 mr-1">
+                            Filtrar por escopo:
+                        </span>
                         @for (scope of scopes; track scope.value) {
                             <button
                                 type="button"
                                 (click)="activeScope = scope.value"
-                                class="px-3 py-1 rounded-full text-sm font-medium border transition-colors duration-150"
-                                [class]="activeScope === scope.value ? scope.activeClass : 'border-surface-200 dark:border-surface-700 text-surface-500 dark:text-surface-400 bg-white dark:bg-surface-800'"
+                                class="px-3 py-1 rounded-full text-base font-medium border transition-colors duration-150"
+                                [class]="
+                                    activeScope === scope.value
+                                        ? scope.activeClass
+                                        : 'border-surface-200 dark:border-surface-700 text-surface-500 dark:text-surface-400 bg-white dark:bg-surface-800'
+                                "
                             >
                                 {{ scope.label }}
                             </button>
@@ -61,7 +73,7 @@ interface ChecklistItem {
                         >
                             <!-- ID -->
                             <span
-                                class="font-mono text-sm font-bold
+                                class="font-mono text-base font-bold
                                          text-surface-300 dark:text-surface-600
                                          shrink-0 w-6 text-right mt-0.5"
                             >
@@ -74,11 +86,14 @@ interface ChecklistItem {
                                     {{ item.question }}
                                 </p>
                                 <div class="flex items-center gap-2 flex-wrap">
-                                    <span class="text-xs font-medium px-2 py-0.5 rounded-full" [class]="getScopeBadgeClass(item.scope)">
+                                    <span
+                                        class="text-base font-medium px-2 py-0.5 rounded-full"
+                                        [class]="getScopeBadgeClass(item.scope)"
+                                    >
                                         {{ item.scope }}
                                     </span>
                                     <span
-                                        class="text-xs font-medium px-2 py-0.5 rounded-full
+                                        class="text-base font-medium px-2 py-0.5 rounded-full
                                                  bg-surface-100 dark:bg-surface-700
                                                  text-surface-500 dark:text-surface-400"
                                     >
@@ -88,13 +103,9 @@ interface ChecklistItem {
                             </div>
 
                             <!-- Checkbox decorativo -->
-                            <div
-                                class="shrink-0 w-5 h-5 mt-0.5 rounded
-                                        border-2 border-surface-300 dark:border-surface-600
-                                        bg-white dark:bg-surface-900
-                                        flex items-center justify-center cursor-pointer
-                                        hover:border-primary-400 transition-colors duration-150"
-                            ></div>
+                            <div class="flex items-center">
+                                <p-checkbox [inputId]="'check-' + item.id" [binary]="true" [(ngModel)]="item.checked" />
+                            </div>
                         </div>
                     }
                 </div>
@@ -106,12 +117,12 @@ interface ChecklistItem {
                             border border-surface-200 dark:border-surface-700
                             rounded-xl"
                 >
-                    <p class="text-sm font-semibold text-surface-700 dark:text-surface-300">Atributos avaliados</p>
+                    <p class="text-base font-semibold text-surface-700 dark:text-surface-300">Atributos avaliados</p>
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
                         @for (attr of attributes; track attr.name) {
                             <div class="flex items-center gap-2">
                                 <div class="w-2 h-2 rounded-full shrink-0" [class]="attr.dotClass"></div>
-                                <span class="text-sm text-surface-600 dark:text-surface-400">
+                                <span class="text-base text-surface-600 dark:text-surface-400">
                                     {{ attr.name }}
                                 </span>
                             </div>
@@ -121,10 +132,11 @@ interface ChecklistItem {
 
                 <!-- Fonte -->
                 <p
-                    class="text-sm text-surface-400 dark:text-surface-600 italic leading-relaxed
+                    class="text-base text-surface-400 dark:text-surface-600 italic leading-relaxed
                            border-t border-surface-200 dark:border-surface-700 pt-4"
                 >
-                    Tabela adaptada de: OLIVEIRA; MARCZAK; MORALLES (2019). Checklist baseado em perguntas para avaliação da qualidade de cenários BDD.
+                    Tabela adaptada de: OLIVEIRA; MARCZAK; MORALLES (2019). Checklist baseado em perguntas para
+                    avaliação da qualidade de cenários BDD.
                 </p>
             </div>
         </app-requirements-layout>
@@ -132,12 +144,14 @@ interface ChecklistItem {
 })
 export class Checklist {
     activeScope: Scope | 'Todos' = 'Todos';
+    checkboxValue: any[] = [];
 
     readonly scopes: { label: string; value: Scope | 'Todos'; activeClass: string }[] = [
         {
             label: 'Todos',
             value: 'Todos',
-            activeClass: 'border-primary-400 bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300'
+            activeClass:
+                'border-primary-400 bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300'
         },
         {
             label: 'Funcionalidade',
@@ -152,82 +166,98 @@ export class Checklist {
         {
             label: 'Etapa',
             value: 'Etapa',
-            activeClass: 'border-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300'
+            activeClass:
+                'border-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300'
         }
     ];
 
     readonly checklistItems: ChecklistItem[] = [
         {
             id: 1,
-            question: 'O valor de negócio ou resultado da funcionalidade pode ser identificado a partir de sua descrição?',
+            question:
+                'O valor de negócio ou resultado da funcionalidade pode ser identificado a partir de sua descrição?',
             scope: 'Funcionalidade',
-            attribute: 'Unicidade'
+            attribute: 'Unicidade',
+            checked: false
         },
         {
             id: 2,
             question: 'O arquivo de funcionalidades apresenta cenários ausentes ou não cobertos?',
             scope: 'Funcionalidade',
-            attribute: 'Completude'
+            attribute: 'Completude',
+            checked: false
         },
         {
             id: 3,
             question: 'O cenário contém todas as informações necessárias para seu entendimento?',
             scope: 'Cenário',
-            attribute: 'Completude'
+            attribute: 'Completude',
+            checked: false
         },
         {
             id: 4,
             question: 'O cenário possui etapas que podem ser removidas sem comprometer seu entendimento?',
             scope: 'Cenário',
-            attribute: 'Essencialidade'
+            attribute: 'Essencialidade',
+            checked: false
         },
         {
             id: 5,
             question: 'O quão distinto este cenário é em relação aos demais?',
             scope: 'Cenário',
-            attribute: 'Unicidade'
+            attribute: 'Unicidade',
+            checked: false
         },
         {
             id: 6,
-            question: 'A ação principal do cenário pode ser identificada a partir de seu título e está coerente com sua descrição?',
+            question:
+                'A ação principal do cenário pode ser identificada a partir de seu título e está coerente com sua descrição?',
             scope: 'Cenário',
-            attribute: 'Singularidade'
+            attribute: 'Singularidade',
+            checked: false
         },
         {
             id: 7,
-            question: 'Os resultados ou verificações do cenário podem ser identificados a partir de seu título e estão coerentes com sua descrição?',
+            question:
+                'Os resultados ou verificações do cenário podem ser identificados a partir de seu título e estão coerentes com sua descrição?',
             scope: 'Cenário',
-            attribute: 'Singularidade'
+            attribute: 'Singularidade',
+            checked: false
         },
         {
             id: 8,
             question: 'O cenário respeita o significado e a ordem natural das palavras-chave da linguagem Gherkin?',
             scope: 'Cenário',
-            attribute: 'Integridade'
+            attribute: 'Integridade',
+            checked: false
         },
         {
             id: 9,
             question: 'A etapa utiliza corretamente termos de negócio, incluindo um ator apropriado?',
             scope: 'Etapa',
-            attribute: 'Linguagem Ubíqua'
+            attribute: 'Linguagem Ubíqua',
+            checked: false
         },
         {
             id: 10,
             question: 'A etapa contém detalhes que podem ser removidos sem afetar seu significado?',
             scope: 'Etapa',
-            attribute: 'Essencialidade'
+            attribute: 'Essencialidade',
+            checked: false
         },
         {
             id: 11,
             question: 'A etapa expressa claramente o que está sendo feito, utilizando uma escrita declarativa?',
             scope: 'Etapa',
-            attribute: 'Foco'
+            attribute: 'Foco',
+            checked: false
         },
         {
             id: 12,
             question: 'A etapa evita interpretações ambíguas, vagas ou enganosas?',
             scope: 'Etapa',
-            attribute: 'Clareza'
+            attribute: 'Clareza',
+            checked: false
         }
     ];
 

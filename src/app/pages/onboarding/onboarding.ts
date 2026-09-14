@@ -1,7 +1,21 @@
-import { BaselineIssue, BaselineSection, ExpectationSection, Experience, ExperienceSection, Frequency, IaUsage, Methodology, PerceptionSection, ProfileSection, RequirementDifficulty, Role } from '@/app/models/onboarding.model';
-import { NgTemplateOutlet } from '@angular/common';
-import { Component, computed, inject, output, signal } from '@angular/core';
+import {
+    BaselineIssue,
+    BaselineSection,
+    ExpectationSection,
+    Experience,
+    ExperienceSection,
+    Frequency,
+    IaUsage,
+    Methodology,
+    OnboardingData,
+    PerceptionSection,
+    ProfileSection,
+    RequirementDifficulty,
+    Role
+} from '@/app/models/onboarding.model';
+import { Component, computed, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
 import { InputTextModule } from 'primeng/inputtext';
 import { TextareaModule } from 'primeng/textarea';
@@ -33,12 +47,17 @@ interface Option<T> {
                 >
                     <div class="flex items-center gap-3 mb-4">
                         <div class="flex-1 h-1.5 bg-surface-200 dark:bg-surface-700 rounded-full overflow-hidden">
-                            <div class="h-full bg-primary-500 rounded-full transition-all duration-500" [style.width.%]="progressPercent()"></div>
+                            <div
+                                class="h-full bg-primary-500 rounded-full transition-all duration-500"
+                                [style.width.%]="progressPercent()"
+                            ></div>
                         </div>
-                        <span class="font-mono text-xs text-surface-400 shrink-0"> {{ currentStep() + 1 }} / {{ totalSteps }} </span>
+                        <span class="font-mono text-base text-surface-400 shrink-0">
+                            {{ currentStep() + 1 }} / {{ totalSteps }}
+                        </span>
                     </div>
                     <div class="flex items-center gap-2">
-                        <span class="font-mono text-xs text-primary-500 tracking-[0.18em] uppercase shrink-0">
+                        <span class="font-mono text-base text-primary-500 tracking-[0.18em] uppercase shrink-0">
                             {{ stepMeta[currentStep()].tag }}
                         </span>
                         <div class="h-px flex-1 bg-surface-200 dark:bg-surface-700"></div>
@@ -47,7 +66,7 @@ interface Option<T> {
                         {{ stepMeta[currentStep()].title }}
                     </h2>
                     @if (stepMeta[currentStep()].subtitle) {
-                        <p class="text-sm text-surface-500 dark:text-surface-400 mt-0.5">
+                        <p class="text-base text-surface-500 dark:text-surface-400 mt-0.5">
                             {{ stepMeta[currentStep()].subtitle }}
                         </p>
                     }
@@ -62,12 +81,16 @@ interface Option<T> {
                                 class="p-4 rounded-xl bg-primary-50 dark:bg-primary-900/20
                                         border border-primary-200 dark:border-primary-800"
                             >
-                                <p class="text-sm text-primary-900 dark:text-primary-200 leading-relaxed">
+                                <p class="text-base text-primary-900 dark:text-primary-200 leading-relaxed">
                                     Este questionário faz parte de uma pesquisa de mestrado da
-                                    <strong>Universidade Federal de Sergipe (UFS)</strong>. O objetivo é compreender o perfil dos participantes, sua experiência com requisitos de software e sua percepção sobre o processo atual de escrita e revisão de
-                                    requisitos.
+                                    <strong>Universidade Federal de Sergipe (UFS)</strong>. O objetivo é compreender o
+                                    perfil dos participantes, sua experiência com requisitos de software e sua percepção
+                                    sobre o processo atual de escrita e revisão de requisitos.
                                 </p>
-                                <p class="text-sm text-primary-900 dark:text-primary-200 leading-relaxed mt-2">Não existem respostas certas ou erradas. As respostas serão utilizadas apenas para fins de pesquisa.</p>
+                                <p class="text-base text-primary-900 dark:text-primary-200 leading-relaxed mt-2">
+                                    Não existem respostas certas ou erradas. As respostas serão utilizadas apenas para
+                                    fins de pesquisa.
+                                </p>
                             </div>
                             <div
                                 class="flex items-center gap-3 p-4 rounded-xl
@@ -76,8 +99,12 @@ interface Option<T> {
                             >
                                 <span class="text-2xl">⏱</span>
                                 <div>
-                                    <p class="text-sm font-semibold text-surface-900 dark:text-surface-0">Tempo estimado</p>
-                                    <p class="text-sm text-surface-500 dark:text-surface-400">3 a 5 minutos · 4 seções + avaliação prática</p>
+                                    <p class="text-base font-semibold text-surface-900 dark:text-surface-0">
+                                        Tempo estimado
+                                    </p>
+                                    <p class="text-base text-surface-500 dark:text-surface-400">
+                                        3 a 5 minutos · 4 seções + avaliação prática
+                                    </p>
                                 </div>
                             </div>
                             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -88,7 +115,7 @@ interface Option<T> {
                                                 border border-surface-200 dark:border-surface-700 text-center"
                                     >
                                         <span class="text-xl">{{ s.icon }}</span>
-                                        <span class="text-xs font-medium text-surface-600 dark:text-surface-400">
+                                        <span class="text-base font-medium text-surface-600 dark:text-surface-400">
                                             {{ s.title }}
                                         </span>
                                     </div>
@@ -101,7 +128,7 @@ interface Option<T> {
                     @if (currentStep() === 1) {
                         <div class="flex flex-col gap-6">
                             <div class="flex flex-col gap-2">
-                                <p class="text-sm font-semibold text-surface-800 dark:text-surface-200">
+                                <p class="text-base font-semibold text-surface-800 dark:text-surface-200">
                                     1. Qual é seu papel principal na equipe?
                                     <span class="text-rose-500 ml-0.5">*</span>
                                 </p>
@@ -110,7 +137,7 @@ interface Option<T> {
                                         <button
                                             type="button"
                                             (click)="setProfile('role', opt.value)"
-                                            class="px-3 py-2.5 rounded-lg border text-sm font-medium text-left transition-colors duration-150"
+                                            class="px-3 py-2.5 rounded-lg border text-base font-medium text-left transition-colors duration-150"
                                             [class]="
                                                 profile().role === opt.value
                                                     ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300'
@@ -124,7 +151,7 @@ interface Option<T> {
                             </div>
 
                             <div class="flex flex-col gap-2">
-                                <p class="text-sm font-semibold text-surface-800 dark:text-surface-200">
+                                <p class="text-base font-semibold text-surface-800 dark:text-surface-200">
                                     2. Há quanto tempo você trabalha com desenvolvimento de software?
                                     <span class="text-rose-500 ml-0.5">*</span>
                                 </p>
@@ -133,7 +160,7 @@ interface Option<T> {
                                         <button
                                             type="button"
                                             (click)="setProfile('experience', opt.value)"
-                                            class="px-4 py-2.5 rounded-lg border text-sm font-medium text-left transition-colors duration-150"
+                                            class="px-4 py-2.5 rounded-lg border text-base font-medium text-left transition-colors duration-150"
                                             [class]="
                                                 profile().experience === opt.value
                                                     ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300'
@@ -147,7 +174,7 @@ interface Option<T> {
                             </div>
 
                             <div class="flex flex-col gap-2">
-                                <p class="text-sm font-semibold text-surface-800 dark:text-surface-200">
+                                <p class="text-base font-semibold text-surface-800 dark:text-surface-200">
                                     3. Com que frequência você participa da escrita ou revisão de requisitos?
                                     <span class="text-rose-500 ml-0.5">*</span>
                                 </p>
@@ -156,7 +183,7 @@ interface Option<T> {
                                         <button
                                             type="button"
                                             (click)="setProfile('frequency', opt.value)"
-                                            class="px-4 py-2.5 rounded-lg border text-sm font-medium text-left transition-colors duration-150"
+                                            class="px-4 py-2.5 rounded-lg border text-base font-medium text-left transition-colors duration-150"
                                             [class]="
                                                 profile().frequency === opt.value
                                                     ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300'
@@ -170,7 +197,7 @@ interface Option<T> {
                             </div>
 
                             <div class="flex flex-col gap-2">
-                                <p class="text-sm font-semibold text-surface-800 dark:text-surface-200">
+                                <p class="text-base font-semibold text-surface-800 dark:text-surface-200">
                                     4. Sua equipe utiliza principalmente:
                                     <span class="text-rose-500 ml-0.5">*</span>
                                 </p>
@@ -179,7 +206,7 @@ interface Option<T> {
                                         <button
                                             type="button"
                                             (click)="setProfile('methodology', opt.value)"
-                                            class="px-4 py-2.5 rounded-lg border text-sm font-medium text-left transition-colors duration-150"
+                                            class="px-4 py-2.5 rounded-lg border text-base font-medium text-left transition-colors duration-150"
                                             [class]="
                                                 profile().methodology === opt.value
                                                     ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300'
@@ -198,18 +225,20 @@ interface Option<T> {
                     @if (currentStep() === 2) {
                         <div class="flex flex-col gap-6">
                             <div class="flex flex-col gap-3">
-                                <p class="text-sm font-semibold text-surface-800 dark:text-surface-200">
+                                <p class="text-base font-semibold text-surface-800 dark:text-surface-200">
                                     5. Como você avaliaria seu conhecimento sobre escrita de requisitos?
                                     <span class="text-rose-500 ml-0.5">*</span>
                                 </p>
                                 <div class="flex flex-col gap-1">
-                                    <div class="flex justify-between text-xs text-surface-400"><span>Muito baixo</span><span>Muito alto</span></div>
+                                    <div class="flex justify-between text-base text-surface-400">
+                                        <span>Muito baixo</span><span>Muito alto</span>
+                                    </div>
                                     <div class="flex gap-2">
                                         @for (n of [1, 2, 3, 4, 5]; track n) {
                                             <button
                                                 type="button"
                                                 (click)="setExperience('knowledgeLevel', n)"
-                                                class="flex-1 h-9 rounded-lg border text-sm font-bold transition-colors duration-150"
+                                                class="flex-1 h-9 rounded-lg border text-base font-bold transition-colors duration-150"
                                                 [class]="
                                                     experience().knowledgeLevel === n
                                                         ? 'border-primary-500 bg-primary-500 text-white'
@@ -224,7 +253,7 @@ interface Option<T> {
                             </div>
 
                             <div class="flex flex-col gap-2">
-                                <p class="text-sm font-semibold text-surface-800 dark:text-surface-200">
+                                <p class="text-base font-semibold text-surface-800 dark:text-surface-200">
                                     6. Você já recebeu treinamento em Engenharia de Requisitos?
                                     <span class="text-rose-500 ml-0.5">*</span>
                                 </p>
@@ -233,7 +262,7 @@ interface Option<T> {
                                         <button
                                             type="button"
                                             (click)="setExperience('hasTraining', opt.value)"
-                                            class="flex-1 py-2.5 rounded-lg border text-sm font-medium transition-colors duration-150"
+                                            class="flex-1 py-2.5 rounded-lg border text-base font-medium transition-colors duration-150"
                                             [class]="
                                                 experience().hasTraining === opt.value
                                                     ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300'
@@ -247,7 +276,7 @@ interface Option<T> {
                             </div>
 
                             <div class="flex flex-col gap-2">
-                                <p class="text-sm font-semibold text-surface-800 dark:text-surface-200">
+                                <p class="text-base font-semibold text-surface-800 dark:text-surface-200">
                                     7. Você já utilizou IA para auxiliar na escrita ou revisão de requisitos?
                                     <span class="text-rose-500 ml-0.5">*</span>
                                 </p>
@@ -256,7 +285,7 @@ interface Option<T> {
                                         <button
                                             type="button"
                                             (click)="setExperience('iaUsage', opt.value)"
-                                            class="px-4 py-2.5 rounded-lg border text-sm font-medium text-left transition-colors duration-150"
+                                            class="px-4 py-2.5 rounded-lg border text-base font-medium text-left transition-colors duration-150"
                                             [class]="
                                                 experience().iaUsage === opt.value
                                                     ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300'
@@ -278,14 +307,14 @@ interface Option<T> {
                                 class="p-3 mb-3 rounded-lg bg-surface-50 dark:bg-surface-800
                                         border border-surface-200 dark:border-surface-700"
                             >
-                                <div class="flex justify-between text-xs text-surface-400 font-medium">
+                                <div class="flex justify-between text-base text-surface-400 font-medium">
                                     <span>1 — Discordo totalmente</span>
                                     <span>5 — Concordo totalmente</span>
                                 </div>
                             </div>
                             @for (item of perceptionItems; track item.field) {
                                 <div class="py-4 border-b border-surface-100 dark:border-surface-800 last:border-0">
-                                    <p class="text-sm text-surface-800 dark:text-surface-200 leading-relaxed mb-3">
+                                    <p class="text-base text-surface-800 dark:text-surface-200 leading-relaxed mb-3">
                                         {{ item.label }}
                                         <span class="text-rose-500 ml-0.5">*</span>
                                     </p>
@@ -294,9 +323,11 @@ interface Option<T> {
                                             <button
                                                 type="button"
                                                 (click)="setPerception(item.field, n)"
-                                                class="flex-1 h-9 rounded-lg border text-sm font-bold transition-colors duration-150"
+                                                class="flex-1 h-9 rounded-lg border text-base font-bold transition-colors duration-150"
                                                 [class]="
-                                                    perception()[item.field] === n ? 'border-primary-500 bg-primary-500 text-white' : 'border-surface-200 dark:border-surface-700 text-surface-500 bg-white dark:bg-surface-800 hover:border-primary-300'
+                                                    perception()[item.field] === n
+                                                        ? 'border-primary-500 bg-primary-500 text-white'
+                                                        : 'border-surface-200 dark:border-surface-700 text-surface-500 bg-white dark:bg-surface-800 hover:border-primary-300'
                                                 "
                                             >
                                                 {{ n }}
@@ -312,25 +343,34 @@ interface Option<T> {
                     @if (currentStep() === 4) {
                         <div class="flex flex-col gap-6">
                             <div class="flex flex-col gap-2">
-                                <p class="text-sm font-semibold text-surface-800 dark:text-surface-200">14. O que você considera mais difícil ao escrever ou revisar requisitos?</p>
-                                <p class="text-xs text-surface-400 dark:text-surface-500">Marque até três opções.</p>
+                                <p class="text-base font-semibold text-surface-800 dark:text-surface-200">
+                                    14. O que você considera mais difícil ao escrever ou revisar requisitos?
+                                </p>
+                                <p class="text-base text-surface-400 dark:text-surface-500">Marque até três opções.</p>
                                 <div class="grid grid-cols-2 gap-2">
                                     @for (opt of difficultyOptions; track opt.value) {
                                         <button
                                             type="button"
                                             (click)="toggleDifficulty(opt.value)"
-                                            class="px-3 py-2.5 rounded-lg border text-sm font-medium text-left
+                                            class="px-3 py-2.5 rounded-lg border text-base font-medium text-left
                                                        transition-colors duration-150 flex items-center gap-2"
                                             [class]="
                                                 expectation().difficulties.includes(opt.value)
                                                     ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300'
                                                     : 'border-surface-200 dark:border-surface-700 text-surface-700 dark:text-surface-300 bg-white dark:bg-surface-800 hover:border-primary-300'
                                             "
-                                            [disabled]="!expectation().difficulties.includes(opt.value) && expectation().difficulties.length >= 3"
+                                            [disabled]="
+                                                !expectation().difficulties.includes(opt.value) &&
+                                                expectation().difficulties.length >= 3
+                                            "
                                         >
                                             <span
-                                                class="w-4 h-4 rounded border-2 shrink-0 flex items-center justify-center text-xs"
-                                                [class]="expectation().difficulties.includes(opt.value) ? 'border-primary-500 bg-primary-500 text-white' : 'border-surface-300 dark:border-surface-600'"
+                                                class="w-4 h-4 rounded border-2 shrink-0 flex items-center justify-center text-base"
+                                                [class]="
+                                                    expectation().difficulties.includes(opt.value)
+                                                        ? 'border-primary-500 bg-primary-500 text-white'
+                                                        : 'border-surface-300 dark:border-surface-600'
+                                                "
                                             >
                                                 @if (expectation().difficulties.includes(opt.value)) {
                                                     ✓
@@ -342,7 +382,12 @@ interface Option<T> {
                                 </div>
                             </div>
                             <div class="flex flex-col gap-2">
-                                <label for="toolExpectation" class="text-sm font-semibold text-surface-800 dark:text-surface-200"> 15. O que você esperaria de uma ferramenta que avalia automaticamente requisitos? </label>
+                                <label
+                                    for="toolExpectation"
+                                    class="text-base font-semibold text-surface-800 dark:text-surface-200"
+                                >
+                                    15. O que você esperaria de uma ferramenta que avalia automaticamente requisitos?
+                                </label>
                                 <textarea
                                     pTextarea
                                     id="toolExpectation"
@@ -364,7 +409,9 @@ interface Option<T> {
                                 class="p-4 rounded-xl bg-surface-50 dark:bg-surface-800
                                         border border-surface-200 dark:border-surface-700"
                             >
-                                <p class="text-xs font-mono text-surface-400 uppercase tracking-widest mb-2">história de usuário para avaliar</p>
+                                <p class="text-base font-mono text-surface-400 uppercase tracking-widest mb-2">
+                                    história de usuário para avaliar
+                                </p>
                                 <blockquote
                                     class="text-base text-surface-800 dark:text-surface-200
                                                    italic leading-relaxed border-l-2 border-primary-500 pl-4"
@@ -374,20 +421,24 @@ interface Option<T> {
                             </div>
 
                             <div class="flex flex-col gap-3">
-                                <p class="text-sm font-semibold text-surface-800 dark:text-surface-200">
+                                <p class="text-base font-semibold text-surface-800 dark:text-surface-200">
                                     1. Quão boa você considera esta história?
                                     <span class="text-rose-500 ml-0.5">*</span>
                                 </p>
                                 <div class="flex flex-col gap-1">
-                                    <div class="flex justify-between text-xs text-surface-400"><span>Muito ruim</span><span>Muito boa</span></div>
+                                    <div class="flex justify-between text-base text-surface-400">
+                                        <span>Muito ruim</span><span>Muito boa</span>
+                                    </div>
                                     <div class="flex gap-2">
                                         @for (n of [1, 2, 3, 4, 5]; track n) {
                                             <button
                                                 type="button"
                                                 (click)="setBaseline('qualityRating', n)"
-                                                class="flex-1 h-9 rounded-lg border text-sm font-bold transition-colors duration-150"
+                                                class="flex-1 h-9 rounded-lg border text-base font-bold transition-colors duration-150"
                                                 [class]="
-                                                    baseline().qualityRating === n ? 'border-primary-500 bg-primary-500 text-white' : 'border-surface-200 dark:border-surface-700 text-surface-500 bg-white dark:bg-surface-800 hover:border-primary-300'
+                                                    baseline().qualityRating === n
+                                                        ? 'border-primary-500 bg-primary-500 text-white'
+                                                        : 'border-surface-200 dark:border-surface-700 text-surface-500 bg-white dark:bg-surface-800 hover:border-primary-300'
                                                 "
                                             >
                                                 {{ n }}
@@ -398,7 +449,7 @@ interface Option<T> {
                             </div>
 
                             <div class="flex flex-col gap-2">
-                                <p class="text-sm font-semibold text-surface-800 dark:text-surface-200">
+                                <p class="text-base font-semibold text-surface-800 dark:text-surface-200">
                                     2. Você faria alguma alteração?
                                     <span class="text-rose-500 ml-0.5">*</span>
                                 </p>
@@ -407,7 +458,7 @@ interface Option<T> {
                                         <button
                                             type="button"
                                             (click)="setBaseline('wouldChange', opt.value)"
-                                            class="flex-1 py-2.5 rounded-lg border text-sm font-medium transition-colors duration-150"
+                                            class="flex-1 py-2.5 rounded-lg border text-base font-medium transition-colors duration-150"
                                             [class]="
                                                 baseline().wouldChange === opt.value
                                                     ? 'border-primary-500 bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300'
@@ -419,20 +470,29 @@ interface Option<T> {
                                     }
                                 </div>
                                 @if (baseline().wouldChange === true) {
-                                    <textarea pTextarea rows="3" placeholder="Descreva a alteração que faria..." [ngModel]="baseline().suggestedChange" (ngModelChange)="setBaseline('suggestedChange', $event)" class="w-full resize-none mt-2">
+                                    <textarea
+                                        pTextarea
+                                        rows="3"
+                                        placeholder="Descreva a alteração que faria..."
+                                        [ngModel]="baseline().suggestedChange"
+                                        (ngModelChange)="setBaseline('suggestedChange', $event)"
+                                        class="w-full resize-none mt-2"
+                                    >
                                     </textarea>
                                 }
                             </div>
 
                             <div class="flex flex-col gap-2">
-                                <p class="text-sm font-semibold text-surface-800 dark:text-surface-200">3. Você identifica algum problema?</p>
-                                <p class="text-xs text-surface-400">Marque os que considerar.</p>
+                                <p class="text-base font-semibold text-surface-800 dark:text-surface-200">
+                                    3. Você identifica algum problema?
+                                </p>
+                                <p class="text-base text-surface-400">Marque os que considerar.</p>
                                 <div class="grid grid-cols-2 gap-2">
                                     @for (opt of baselineIssueOptions; track opt.value) {
                                         <button
                                             type="button"
                                             (click)="toggleBaselineIssue(opt.value)"
-                                            class="px-3 py-2.5 rounded-lg border text-sm font-medium text-left
+                                            class="px-3 py-2.5 rounded-lg border text-base font-medium text-left
                                                        transition-colors duration-150 flex items-center gap-2"
                                             [class]="
                                                 baseline().identifiedIssues.includes(opt.value)
@@ -441,8 +501,12 @@ interface Option<T> {
                                             "
                                         >
                                             <span
-                                                class="w-4 h-4 rounded border-2 shrink-0 flex items-center justify-center text-xs"
-                                                [class]="baseline().identifiedIssues.includes(opt.value) ? 'border-primary-500 bg-primary-500 text-white' : 'border-surface-300 dark:border-surface-600'"
+                                                class="w-4 h-4 rounded border-2 shrink-0 flex items-center justify-center text-base"
+                                                [class]="
+                                                    baseline().identifiedIssues.includes(opt.value)
+                                                        ? 'border-primary-500 bg-primary-500 text-white'
+                                                        : 'border-surface-300 dark:border-surface-600'
+                                                "
                                             >
                                                 @if (baseline().identifiedIssues.includes(opt.value)) {
                                                     ✓
@@ -455,18 +519,20 @@ interface Option<T> {
                             </div>
 
                             <div class="flex flex-col gap-3">
-                                <p class="text-sm font-semibold text-surface-800 dark:text-surface-200">
+                                <p class="text-base font-semibold text-surface-800 dark:text-surface-200">
                                     4. Quão confiante você está na sua avaliação?
                                     <span class="text-rose-500 ml-0.5">*</span>
                                 </p>
                                 <div class="flex flex-col gap-1">
-                                    <div class="flex justify-between text-xs text-surface-400"><span>Nada confiante</span><span>Muito confiante</span></div>
+                                    <div class="flex justify-between text-base text-surface-400">
+                                        <span>Nada confiante</span><span>Muito confiante</span>
+                                    </div>
                                     <div class="flex gap-2">
                                         @for (n of [1, 2, 3, 4, 5]; track n) {
                                             <button
                                                 type="button"
                                                 (click)="setBaseline('confidenceLevel', n)"
-                                                class="flex-1 h-9 rounded-lg border text-sm font-bold transition-colors duration-150"
+                                                class="flex-1 h-9 rounded-lg border text-base font-bold transition-colors duration-150"
                                                 [class]="
                                                     baseline().confidenceLevel === n
                                                         ? 'border-primary-500 bg-primary-500 text-white'
@@ -492,7 +558,7 @@ interface Option<T> {
                     <button
                         pButton
                         type="button"
-                        [label]="currentStep() === 0 ? 'Pular por agora' : 'Voltar'"
+                        [label]="currentStep() === 0 ? 'Responder depois' : 'Voltar'"
                         [icon]="currentStep() === 0 ? 'pi pi-times' : 'pi pi-arrow-left'"
                         severity="secondary"
                         [text]="true"
@@ -500,7 +566,9 @@ interface Option<T> {
                     ></button>
                     <div class="flex items-center gap-3">
                         @if (!canAdvance()) {
-                            <span class="text-xs text-surface-400 hidden sm:block"> Preencha os campos obrigatórios </span>
+                            <span class="text-base text-surface-400 hidden sm:block">
+                                Preencha os campos obrigatórios
+                            </span>
                         }
                         <button
                             pButton
@@ -518,8 +586,8 @@ interface Option<T> {
     `
 })
 export class OnboardingComponent {
-    readonly completed = output<void>();
     private readonly onboardingService = inject(OnboardingService);
+    private readonly router = inject(Router);
 
     // ── Navegação ─────────────────────────────────────────────────────────────
 
@@ -532,8 +600,18 @@ export class OnboardingComponent {
         { tag: 'Seção 1', title: 'Perfil', subtitle: '4 perguntas sobre sua função e contexto.', icon: '👤' },
         { tag: 'Seção 2', title: 'Sua experiência', subtitle: '3 perguntas sobre seu histórico.', icon: '📚' },
         { tag: 'Seção 3', title: 'Percepção da equipe', subtitle: '6 afirmações — escala de 1 a 5.', icon: '👥' },
-        { tag: 'Seção 4', title: 'Expectativas', subtitle: '2 perguntas sobre dificuldades e expectativas.', icon: '🎯' },
-        { tag: 'Avaliação', title: 'Avaliação inicial', subtitle: 'Uma história de usuário para você avaliar antes de usar a ferramenta.', icon: '✍️' }
+        {
+            tag: 'Seção 4',
+            title: 'Expectativas',
+            subtitle: '2 perguntas sobre dificuldades e expectativas.',
+            icon: '🎯'
+        },
+        {
+            tag: 'Avaliação',
+            title: 'Avaliação inicial',
+            subtitle: 'Uma história de usuário para você avaliar antes de usar a ferramenta.',
+            icon: '✍️'
+        }
     ];
 
     // ── Estado como signals — única fonte de verdade reativa ─────────────────
@@ -648,23 +726,25 @@ export class OnboardingComponent {
     next(): void {
         this.currentStep.update((s) => s + 1);
     }
+
     prev(): void {
         this.currentStep.update((s) => s - 1);
     }
+
     skip(): void {
-        this.completed.emit();
+        this.onboardingService.dismissOnboarding();
     }
 
     finish(): void {
-        this.onboardingService.save({
+        const data: OnboardingData = {
             profile: this.profile(),
             experience: this.experience(),
             perception: this.perception(),
             expectation: this.expectation(),
             baseline: this.baseline(),
             completedAt: new Date().toISOString()
-        });
-        this.completed.emit();
+        };
+        this.onboardingService.save(data); // persiste no Firestore
     }
 
     // ── Opções ────────────────────────────────────────────────────────────────
@@ -720,7 +800,10 @@ export class OnboardingComponent {
         { label: 'Os requisitos da minha equipe normalmente são claros.', field: 'requirementsClear' },
         { label: 'Os requisitos possuem informações suficientes para implementação.', field: 'sufficientInfo' },
         { label: 'Os critérios de aceitação normalmente são bem definidos.', field: 'wellDefinedAcceptance' },
-        { label: 'É comum surgirem dúvidas durante o desenvolvimento devido aos requisitos.', field: 'doubtsAriseFrequently' },
+        {
+            label: 'É comum surgirem dúvidas durante o desenvolvimento devido aos requisitos.',
+            field: 'doubtsAriseFrequently'
+        },
         { label: 'Problemas nos requisitos costumam gerar retrabalho.', field: 'reworkFromRequirements' },
         { label: 'A equipe possui um processo eficiente para revisar requisitos.', field: 'hasEfficientReviewProcess' }
     ];

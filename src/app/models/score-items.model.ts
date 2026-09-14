@@ -3,5 +3,5 @@ export interface ScoreItems {
     subtitle: string;
     value: number;
     color: string;
-    trend?: number; // positivo = melhora, negativo = piora, ausente = sem dado
+    trend?: number;
 }

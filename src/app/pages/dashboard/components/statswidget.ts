@@ -10,22 +10,31 @@ import { Component } from '@angular/core';
             <div class="col-span-12 sm:col-span-6 xl:col-span-3">
                 <div class="card h-full flex flex-col gap-3">
                     <div class="flex items-start justify-between">
-                        <span class="text-surface-500 dark:text-surface-400 text-sm font-medium leading-tight">
+                        <span class="text-surface-500 dark:text-surface-400 text-base font-medium leading-tight">
                             {{ stat.label }}
                         </span>
                         <!-- Ícone com cor semântica -->
-                        <span class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0" [style.background-color]="stat.iconBg">
+                        <span
+                            class="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+                            [style.background-color]="stat.iconBg"
+                        >
                             <i [class]="'pi ' + stat.icon + ' text-base'" [style.color]="stat.iconColor"></i>
                         </span>
                     </div>
 
                     <div class="flex items-end justify-between">
-                        <span class="text-3xl font-bold text-surface-900 dark:text-surface-0"> {{ stat.value }}{{ stat.suffix ?? '' }} </span>
+                        <span class="text-3xl font-bold text-surface-900 dark:text-surface-0">
+                            {{ stat.value }}{{ stat.suffix ?? '' }}
+                        </span>
                         <!-- Tendência do período -->
                         @if (stat.trend !== undefined) {
                             <span
-                                class="text-xs px-2 py-0.5 rounded-full font-semibold"
-                                [class]="stat.trend > 0 ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400' : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'"
+                                class="text-base px-2 py-0.5 rounded-full font-semibold"
+                                [class]="
+                                    stat.trend > 0
+                                        ? 'bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400'
+                                        : 'bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400'
+                                "
                             >
                                 {{ stat.trend > 0 ? '▲' : '▼' }} {{ stat.trend > 0 ? '+' : '' }}{{ stat.trend }}%
                             </span>
@@ -33,7 +42,7 @@ import { Component } from '@angular/core';
                     </div>
 
                     @if (stat.description) {
-                        <span class="text-surface-400 text-xs">{{ stat.description }}</span>
+                        <span class="text-surface-400 text-base">{{ stat.description }}</span>
                     }
                 </div>
             </div>

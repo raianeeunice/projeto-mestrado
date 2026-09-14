@@ -8,7 +8,6 @@ import { ButtonModule } from 'primeng/button';
     imports: [ButtonModule, RouterModule],
     template: `
         <div class="error-wrapper">
-            <!-- Conteúdo de texto -->
             <div class="content-text">
                 <span class="eyebrow">Erro 500</span>
                 <h1 class="title">
@@ -39,10 +38,8 @@ import { ButtonModule } from 'primeng/button';
                 </div>
             </div>
 
-            <!-- Ilustração animada -->
             <div class="content-img">
                 <div class="scene">
-                    <!-- Robô com parafuso solto -->
                     <div class="robot-wrapper">
                         <svg
                             class="robot-svg"
@@ -51,7 +48,6 @@ import { ButtonModule } from 'primeng/button';
                             xmlns="http://www.w3.org/2000/svg"
                             aria-hidden="true"
                         >
-                            <!-- Antena -->
                             <line
                                 x1="110"
                                 y1="10"
@@ -62,17 +58,15 @@ import { ButtonModule } from 'primeng/button';
                                 stroke-linecap="round"
                             />
                             <circle cx="110" cy="8" r="7" fill="#1680f9" />
-                            <!-- Luz piscando na antena -->
+
                             <circle cx="110" cy="8" r="5" fill="#74aceb" class="blink" />
 
-                            <!-- Cabeça -->
                             <rect x="60" y="38" width="100" height="78" rx="18" fill="#1e293b" />
-                            <!-- Parafuso solto no canto da cabeça -->
+
                             <circle cx="68" cy="46" r="7" fill="#334155" />
                             <line x1="65" y1="46" x2="71" y2="46" stroke="#94a3b8" stroke-width="2" />
                             <line x1="68" y1="43" x2="68" y2="49" stroke="#94a3b8" stroke-width="2" />
 
-                            <!-- Olho esquerdo — tela com X de erro -->
                             <rect x="72" y="56" width="30" height="26" rx="6" fill="#0f172a" />
                             <line
                                 x1="78"
@@ -93,12 +87,10 @@ import { ButtonModule } from 'primeng/button';
                                 stroke-linecap="round"
                             />
 
-                            <!-- Olho direito — tela normal com brilho -->
                             <rect x="118" y="56" width="30" height="26" rx="6" fill="#0f172a" />
                             <circle cx="133" cy="69" r="8" fill="#0ea5e9" opacity="0.9" />
                             <circle cx="137" cy="65" r="3" fill="white" opacity="0.6" />
 
-                            <!-- Boca — linha trêmula de erro -->
                             <path
                                 d="M 80 96 Q 88 90 96 96 Q 104 102 112 96 Q 120 90 128 96 Q 136 102 140 96"
                                 stroke="#475569"
@@ -107,22 +99,18 @@ import { ButtonModule } from 'primeng/button';
                                 fill="none"
                             />
 
-                            <!-- Pescoço -->
                             <rect x="98" y="116" width="24" height="16" rx="4" fill="#334155" />
 
-                            <!-- Corpo -->
                             <rect x="45" y="132" width="130" height="100" rx="20" fill="#1e293b" />
 
-                            <!-- Painel central com barra de erro -->
                             <rect x="68" y="152" width="84" height="50" rx="10" fill="#0f172a" />
-                            <!-- Barra vermelha de progresso de erro -->
+
                             <rect x="76" y="165" width="68" height="8" rx="4" fill="#1e293b" />
                             <rect x="76" y="165" width="34" height="8" rx="4" fill="#22d3ee" class="progress-pulse" />
-                            <!-- Texto de erro no painel -->
+
                             <rect x="76" y="182" width="50" height="4" rx="2" fill="#334155" />
                             <rect x="76" y="190" width="36" height="4" rx="2" fill="#334155" />
 
-                            <!-- Braço esquerdo caído -->
                             <rect x="15" y="136" width="30" height="18" rx="9" fill="#1e293b" />
                             <rect
                                 x="10"
@@ -133,10 +121,9 @@ import { ButtonModule } from 'primeng/button';
                                 fill="#1e293b"
                                 transform="rotate(20 10 150)"
                             />
-                            <!-- Mão esquerda -->
+
                             <circle cx="10" cy="200" r="10" fill="#334155" transform="rotate(20 10 150)" />
 
-                            <!-- Braço direito levantado (pedindo socorro) -->
                             <rect x="175" y="136" width="30" height="18" rx="9" fill="#1e293b" />
                             <rect
                                 x="192"
@@ -147,25 +134,21 @@ import { ButtonModule } from 'primeng/button';
                                 fill="#1e293b"
                                 transform="rotate(-30 192 130)"
                             />
-                            <!-- Mão direita -->
+
                             <circle cx="210" cy="100" r="10" fill="#334155" transform="rotate(-30 192 130)" />
 
-                            <!-- Pernas -->
                             <rect x="72" y="230" width="28" height="38" rx="10" fill="#1e293b" />
                             <rect x="120" y="230" width="28" height="38" rx="10" fill="#1e293b" />
 
-                            <!-- Pés -->
                             <rect x="65" y="258" width="40" height="16" rx="8" fill="#334155" />
                             <rect x="115" y="258" width="40" height="16" rx="8" fill="#334155" />
 
-                            <!-- Parafuso voando -->
                             <g class="screw-fly">
                                 <circle cx="170" cy="52" r="5" fill="#475569" />
                                 <line x1="167" y1="52" x2="173" y2="52" stroke="#94a3b8" stroke-width="1.5" />
                                 <line x1="170" y1="49" x2="170" y2="55" stroke="#94a3b8" stroke-width="1.5" />
                             </g>
 
-                            <!-- Faíscas -->
                             <g class="sparks">
                                 <circle cx="62" cy="130" r="3" fill="#1680f9" />
                                 <circle cx="55" cy="140" r="2" fill="#53dfe4" />
@@ -174,7 +157,6 @@ import { ButtonModule } from 'primeng/button';
                         </svg>
                     </div>
 
-                    <!-- Sombra dinâmica -->
                     <div class="robot-shadow"></div>
                 </div>
             </div>
@@ -196,8 +178,6 @@ import { ButtonModule } from 'primeng/button';
                 padding: 3rem 2rem;
                 background-color: #0e2133;
             }
-
-            /* ── Texto ──────────────────────────────────────────────────── */
 
             .content-text {
                 display: flex;
@@ -243,8 +223,6 @@ import { ButtonModule } from 'primeng/button';
                 flex-wrap: wrap;
             }
 
-            /* ── Cena do robô ───────────────────────────────────────────── */
-
             .content-img {
                 display: flex;
                 align-items: center;
@@ -269,7 +247,6 @@ import { ButtonModule } from 'primeng/button';
                 overflow: visible;
             }
 
-            /* Sombra dinâmica sincronizada com o wobble */
             .robot-shadow {
                 width: 90px;
                 height: 18px;
@@ -278,30 +255,23 @@ import { ButtonModule } from 'primeng/button';
                 animation: shadow 3s ease-in-out infinite;
             }
 
-            /* Luz piscando na antena */
             .blink {
                 animation: blink 1.1s step-end infinite;
             }
 
-            /* Barra de progresso pulsando */
             .progress-pulse {
                 animation: progress-pulse 2s ease-in-out infinite;
             }
 
-            /* Parafuso voando */
             .screw-fly {
                 animation: screw-fly 3s ease-in-out infinite;
                 transform-origin: 170px 52px;
             }
 
-            /* Faíscas aparecendo */
             .sparks {
                 animation: sparks 1.5s ease-in-out infinite;
             }
 
-            /* ── Keyframes ──────────────────────────────────────────────── */
-
-            /* Robô balança levemente e sobe/desce */
             @keyframes wobble {
                 0% {
                     transform: translateY(0) rotate(0deg);
@@ -320,7 +290,6 @@ import { ButtonModule } from 'primeng/button';
                 }
             }
 
-            /* Sombra menor e mais transparente quando o robô está no alto */
             @keyframes shadow {
                 0% {
                     transform: scaleX(1);
@@ -336,7 +305,6 @@ import { ButtonModule } from 'primeng/button';
                 }
             }
 
-            /* Luz da antena pisca */
             @keyframes blink {
                 0%,
                 100% {
@@ -347,7 +315,6 @@ import { ButtonModule } from 'primeng/button';
                 }
             }
 
-            /* Barra de progresso vai e volta */
             @keyframes progress-pulse {
                 0%,
                 100% {
@@ -360,7 +327,6 @@ import { ButtonModule } from 'primeng/button';
                 }
             }
 
-            /* Parafuso gira e flutua para cima */
             @keyframes screw-fly {
                 0% {
                     transform: translate(0, 0) rotate(0deg);
@@ -376,7 +342,6 @@ import { ButtonModule } from 'primeng/button';
                 }
             }
 
-            /* Faíscas pulsam */
             @keyframes sparks {
                 0%,
                 100% {
@@ -388,8 +353,6 @@ import { ButtonModule } from 'primeng/button';
                     transform: scale(0.6);
                 }
             }
-
-            /* ── Responsivo ─────────────────────────────────────────────── */
 
             @media (max-width: 640px) {
                 .content-text {
