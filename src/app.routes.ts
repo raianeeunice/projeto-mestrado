@@ -12,7 +12,7 @@ export const appRoutes: Routes = [
         children: [
             {
                 path: '',
-                redirectTo: 'analyze-user-story',
+                redirectTo: '/auth/login',
                 pathMatch: 'full'
             },
 
@@ -61,6 +61,6 @@ export const appRoutes: Routes = [
 
     {
         path: '**',
-        redirectTo: '/auth'
+        redirectTo: '/notfound'
     }
 ];
