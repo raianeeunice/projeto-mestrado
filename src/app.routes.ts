@@ -61,6 +61,6 @@ export const appRoutes: Routes = [
 
     {
         path: '**',
-        redirectTo: '/notfound'
+        redirectTo: '/auth'
     }
 ];
