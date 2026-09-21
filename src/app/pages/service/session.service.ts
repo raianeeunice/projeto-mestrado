@@ -4,7 +4,7 @@ import { environment } from '@/environments/environments';
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { getApps, initializeApp } from 'firebase/app';
-import { doc, getDoc, getFirestore, increment, serverTimestamp, setDoc, updateDoc } from 'firebase/firestore';
+import { doc, getDoc, getFirestore, increment, serverTimestamp, setDoc } from 'firebase/firestore';
 
 const ANALYSES_THRESHOLD = 5;
 
@@ -61,10 +61,14 @@ export class SessionService {
         if (uid) {
             const ref = doc(db, `users/${uid}/session/current`);
 
-            await updateDoc(ref, {
-                analysesCompleted: increment(1),
-                lastAnalysisAt: serverTimestamp()
-            });
+            await setDoc(
+                ref,
+                {
+                    analysesCompleted: increment(1),
+                    lastAnalysisAt: serverTimestamp()
+                },
+                { merge: true }
+            );
 
             this._session.update((s) => ({
                 ...s,
@@ -78,7 +82,7 @@ export class SessionService {
         const uid = this.auth.user()?.uid;
         if (uid) {
             const ref = doc(db, `users/${uid}/session/current`);
-            await updateDoc(ref, { postUsageShown: true });
+            await setDoc(ref, { postUsageShown: true }, { merge: true });
         }
         this._session.update((s) => ({ ...s, postUsageShown: true }));
     }
@@ -88,11 +92,15 @@ export class SessionService {
 
         if (uid) {
             const sessionRef = doc(db, `users/${uid}/session/current`);
-            await updateDoc(sessionRef, {
-                postUsageShown: true,
-                postUsageDone: true,
-                completedAt: serverTimestamp()
-            });
+            await setDoc(
+                sessionRef,
+                {
+                    postUsageShown: true,
+                    postUsageDone: true,
+                    completedAt: serverTimestamp()
+                },
+                { merge: true }
+            );
 
             if (data) {
                 const postRef = doc(db, `users/${uid}/postUsage/questionnaire`);

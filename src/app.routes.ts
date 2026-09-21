@@ -32,7 +32,7 @@ export const appRoutes: Routes = [
             {
                 path: 'table',
                 canActivate: [authGuard, onboardingCompletedGuard, dataConsentGuard],
-                loadComponent: () => import('./app/pages/table-list-results/tabledemo').then((c) => c.UserStoriesList)
+                loadComponent: () => import('./app/pages/table-list-results/user-stories-list').then((c) => c.UserStoriesList)
             },
 
             {

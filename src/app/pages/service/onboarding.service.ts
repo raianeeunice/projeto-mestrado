@@ -31,6 +31,10 @@ export class OnboardingService {
         this._modalDismissed.set(true);
     }
 
+    openOnboarding(): void {
+        this._modalDismissed.set(false);
+    }
+
     async loadForUser(): Promise<void> {
         const uid = this.auth.user()?.uid;
 

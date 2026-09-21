@@ -23,7 +23,7 @@ import { AppMenuitem } from './app.menuitem';
                 }
             </ul>
 
-            @if (user; as currentUser) {
+            @if (user(); as currentUser) {
                 <div
                     class="
                         mt-auto
@@ -33,26 +33,12 @@ import { AppMenuitem } from './app.menuitem';
                         p-3
                     "
                 >
-                    <div
-                        class="
-                            flex
-                            items-center
-                            gap-3
-                            p-2
-                            rounded-xl
-                        "
-                    >
+                    <div class="flex items-center gap-3 p-2 rounded-xl">
                         @if (currentUser.photoURL) {
                             <img
                                 [src]="currentUser.photoURL"
                                 [alt]="currentUser.displayName || 'Usuário'"
-                                class="
-                                    w-10
-                                    h-10
-                                    rounded-full
-                                    object-cover
-                                    shrink-0
-                                "
+                                class="w-10 h-10 rounded-full object-cover shrink-0"
                             />
                         } @else {
                             <div
@@ -84,7 +70,6 @@ import { AppMenuitem } from './app.menuitem';
                                     dark:text-surface-0
                                     truncate
                                 "
-                                [title]="currentUser.displayName || currentUser.email || ''"
                             >
                                 {{ currentUser.displayName || 'Usuário' }}
                             </p>
@@ -96,7 +81,6 @@ import { AppMenuitem } from './app.menuitem';
                                     dark:text-surface-400
                                     truncate
                                 "
-                                [title]="currentUser.email || ''"
                             >
                                 {{ currentUser.email }}
                             </p>
@@ -127,8 +111,7 @@ import { AppMenuitem } from './app.menuitem';
                         (click)="logout()"
                     >
                         <i class="pi pi-sign-out"></i>
-
-                        <span> Sair </span>
+                        <span>Sair</span>
                     </button>
                 </div>
             }
@@ -136,34 +119,45 @@ import { AppMenuitem } from './app.menuitem';
     `
 })
 export class AppMenu {
-    private readonly consent = inject(LgpdConsentService);
-    private readonly onboarding = inject(OnboardingService);
+    private readonly consentService = inject(LgpdConsentService);
+    private readonly onboardingService = inject(OnboardingService);
     private readonly authService = inject(AuthService);
-
     private readonly router = inject(Router);
 
-    readonly user = this.authService.user();
+    readonly user = this.authService.user;
 
     readonly model = computed<MenuItem[]>(() => {
-        const dataAllowed = this.consent.isGranted();
-        const onboardingCompleted = this.onboarding.completed();
-
-        const sections: MenuItem[] = [];
+        const dataAllowed = this.consentService.isGranted();
+        const onboardingCompleted = this.onboardingService.completed();
 
         if (!onboardingCompleted) {
-            sections.push({
-                label: 'Pílulas de conhecimento',
-                items: [
-                    {
-                        label: 'Saiba mais sobre Requisitos de Software',
-                        icon: 'pi pi-fw pi-book',
-                        routerLink: ['/documentation/introduction']
-                    }
-                ]
-            });
-
-            return sections;
+            return [
+                {
+                    label: 'Pílulas de conhecimento',
+                    items: [
+                        {
+                            label: 'Saiba mais sobre Requisitos de Software',
+                            icon: 'pi pi-fw pi-book',
+                            routerLink: ['/documentation/introduction']
+                        }
+                    ]
+                },
+                {
+                    label: 'Pesquisa',
+                    items: [
+                        {
+                            label: 'Responder pesquisa',
+                            icon: 'pi pi-fw pi-file-edit',
+                            command: () => {
+                                this.onboardingService.openOnboarding();
+                            }
+                        }
+                    ]
+                }
+            ];
         }
+
+        const sections: MenuItem[] = [];
 
         if (dataAllowed) {
             sections.push({
@@ -216,7 +210,6 @@ export class AppMenu {
     async logout(): Promise<void> {
         try {
             await this.authService.logout();
-
             await this.router.navigateByUrl('/auth/login');
         } catch (error) {
             console.error('Erro ao fazer logout:', error);

@@ -1,9 +1,18 @@
-import { AnalysisResult, CriterionResult, EvaluationStatus, OverallQuality } from '@/app/models/analysis.model';
-import { DatePipe, NgTemplateOutlet } from '@angular/common';
+import {
+    AcceptanceCriterionAttribute,
+    AnalysisResult,
+    INVEST_LABELS,
+    INVEST_ORDER,
+    INVEST_SUBTITLES,
+    InvestCriterionKey,
+    InvestCriterionResult,
+    InvestCriterionStatus,
+    OverallQuality
+} from '@/app/models/analysis.model';
+import { DatePipe } from '@angular/common';
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
-import { TagModule } from 'primeng/tag';
 import { TooltipModule } from 'primeng/tooltip';
 import { AnalysisStateService } from '../service/analysis-state.service';
 import { LgpdConsentService } from '../service/lgpd-consent.service';
@@ -15,35 +24,8 @@ function scoreClasses(score: number): { bar: string; text: string } {
     return { bar: 'bg-rose-500', text: 'text-rose-600   dark:text-rose-400' };
 }
 
-const STATUS_META: Record<
-    EvaluationStatus,
-    { label: string; icon: string; severity: string; bgClass: string; textClass: string }
-> = {
-    approved: {
-        label: 'Aprovado',
-        icon: 'pi pi-check-circle',
-        severity: 'success',
-        bgClass: 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800',
-        textClass: 'text-emerald-700 dark:text-emerald-300'
-    },
-    warning: {
-        label: 'Atenção',
-        icon: 'pi pi-exclamation-triangle',
-        severity: 'warn',
-        bgClass: 'bg-amber-50  dark:bg-amber-900/20  border-amber-200  dark:border-amber-800',
-        textClass: 'text-amber-700  dark:text-amber-300'
-    },
-    rejected: {
-        label: 'Reprovado',
-        icon: 'pi pi-times-circle',
-        severity: 'danger',
-        bgClass: 'bg-rose-50   dark:bg-rose-900/20   border-rose-200   dark:border-rose-800',
-        textClass: 'text-rose-700   dark:text-rose-300'
-    }
-};
-
 const QUALITY_META: Record<
-    OverallQuality,
+    OverallQuality & string,
     { label: string; icon: string; bgClass: string; textClass: string; borderClass: string }
 > = {
     excellent: {
@@ -76,28 +58,55 @@ const QUALITY_META: Record<
     }
 };
 
-const INVEST_LABELS: Record<string, string> = {
-    independent: 'Independent',
-    negotiable: 'Negotiable',
-    valuable: 'Valuable',
-    estimable: 'Estimable',
-    small: 'Small',
-    testable: 'Testable'
+const DEFAULT_QUALITY_META = QUALITY_META['fair'];
+
+const STATUS_META: Record<
+    InvestCriterionStatus & string,
+    { label: string; icon: string; bgClass: string; textClass: string }
+> = {
+    pass: {
+        label: 'Aprovado',
+        icon: 'pi pi-check-circle',
+        bgClass: 'bg-emerald-50 dark:bg-emerald-900/20 border-emerald-200 dark:border-emerald-800',
+        textClass: 'text-emerald-700 dark:text-emerald-300'
+    },
+    partial: {
+        label: 'Parcial',
+        icon: 'pi pi-minus-circle',
+        bgClass: 'bg-amber-50  dark:bg-amber-900/20  border-amber-200  dark:border-amber-800',
+        textClass: 'text-amber-700  dark:text-amber-300'
+    },
+    fail: {
+        label: 'Reprovado',
+        icon: 'pi pi-times-circle',
+        bgClass: 'bg-rose-50   dark:bg-rose-900/20   border-rose-200   dark:border-rose-800',
+        textClass: 'text-rose-700   dark:text-rose-300'
+    }
 };
 
-const INVEST_SUBTITLES: Record<string, string> = {
-    independent: 'Independente',
-    negotiable: 'Negociável',
-    valuable: 'Valorosa',
-    estimable: 'Estimável',
-    small: 'Pequena',
-    testable: 'Testável'
-};
+const DEFAULT_STATUS_META = STATUS_META['partial'];
+
+function checklistMeta(evaluation: string): { icon: string; bgClass: string } {
+    const v = evaluation?.toLowerCase() ?? '';
+    if (v.includes('partial')) {
+        return { icon: '⚠️', bgClass: 'bg-amber-50 dark:bg-amber-900/10 border-amber-200 dark:border-amber-800' };
+    }
+    if (['fail', 'no', 'false'].some((t) => v.includes(t))) {
+        return { icon: '❌', bgClass: 'bg-rose-50 dark:bg-rose-900/10 border-rose-200 dark:border-rose-800' };
+    }
+    if (['met', 'pass', 'yes', 'true'].some((t) => v.includes(t))) {
+        return {
+            icon: '✅',
+            bgClass: 'bg-emerald-50 dark:bg-emerald-900/10 border-emerald-200 dark:border-emerald-800'
+        };
+    }
+    return { icon: '○', bgClass: 'bg-surface-50 dark:bg-surface-900 border-surface-200 dark:border-surface-700' };
+}
 
 @Component({
     selector: 'app-analysis-result',
     standalone: true,
-    imports: [ButtonModule, TooltipModule, TagModule, RouterModule, DatePipe, NgTemplateOutlet],
+    imports: [ButtonModule, TooltipModule, RouterModule, DatePipe],
     template: `
         @if (result()) {
             <div class="flex flex-col gap-6 h-full overflow-auto p-4">
@@ -123,8 +132,7 @@ const INVEST_SUBTITLES: Record<string, string> = {
                         </div>
                         <h2 class="text-2xl font-bold text-surface-900 dark:text-surface-0">Resultado da Análise</h2>
                         <p class="text-base text-surface-400 dark:text-surface-500 mt-0.5">
-                            {{ result()!.createdAt | date: 'dd/MM/yyyy HH:mm' }}
-                            · {{ result()!.execution.model }} · {{ result()!.execution.durationMs }}ms
+                            {{ result()!.metadata.createdAt | date: 'dd/MM/yyyy HH:mm' }}
                         </p>
                     </div>
 
@@ -149,57 +157,67 @@ const INVEST_SUBTITLES: Record<string, string> = {
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div class="card flex flex-col gap-3 h-full">
-                        <div class="flex items-center gap-2">
-                            <span
-                                class="w-6 h-6 rounded-md bg-emerald-100 dark:bg-emerald-900/40
+                @if (strengths().length > 0 && problems().length > 0) {
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="card flex flex-col gap-3 h-full">
+                            <div class="flex items-center gap-2">
+                                <span
+                                    class="w-6 h-6 rounded-md bg-emerald-100 dark:bg-emerald-900/40
                                      flex items-center justify-center text-base"
-                                >✦</span
-                            >
-                            <span class="text-base font-semibold text-surface-900 dark:text-surface-0">
-                                Pontos Fortes
-                            </span>
-                        </div>
-                        <ul class="flex flex-col gap-2">
-                            @for (s of result()!.summary.principalStrengths; track s) {
-                                <li
-                                    class="flex items-start gap-2 text-base
-                                       text-surface-700 dark:text-surface-300 leading-relaxed"
+                                    >✦</span
                                 >
-                                    <span class="text-emerald-500 shrink-0 mt-0.5 font-bold">›</span>
-                                    {{ s }}
-                                </li>
-                            }
-                        </ul>
-                    </div>
+                                <span class="text-base font-semibold text-surface-900 dark:text-surface-0">
+                                    Pontos Fortes
+                                </span>
+                            </div>
+                            <ul class="flex flex-col gap-2">
+                                @for (s of strengths(); track s) {
+                                    <li
+                                        class="flex items-start gap-2 text-base
+                                       text-surface-700 dark:text-surface-300 leading-relaxed"
+                                    >
+                                        <span class="text-emerald-500 shrink-0 mt-0.5 font-bold">›</span>
+                                        {{ s }}
+                                    </li>
+                                } @empty {
+                                    <li class="text-base text-surface-400 dark:text-surface-500 italic">
+                                        Nenhum ponto forte destacado.
+                                    </li>
+                                }
+                            </ul>
+                        </div>
 
-                    <div class="card flex flex-col gap-3 h-full">
-                        <div class="flex items-center gap-2">
-                            <span
-                                class="w-6 h-6 rounded-md bg-rose-100 dark:bg-rose-900/40
+                        <div class="card flex flex-col gap-3 h-full">
+                            <div class="flex items-center gap-2">
+                                <span
+                                    class="w-6 h-6 rounded-md bg-rose-100 dark:bg-rose-900/40
                                      flex items-center justify-center text-base"
-                                >⚠</span
-                            >
-                            <span class="text-base font-semibold text-surface-900 dark:text-surface-0">
-                                Problemas Identificados
-                            </span>
-                        </div>
-                        <ul class="flex flex-col gap-2">
-                            @for (p of result()!.summary.principalProblems; track p) {
-                                <li
-                                    class="flex items-start gap-2 text-base
-                                       text-surface-700 dark:text-surface-300 leading-relaxed"
+                                    >⚠</span
                                 >
-                                    <span class="text-rose-500 shrink-0 mt-0.5 font-bold">›</span>
-                                    {{ p }}
-                                </li>
-                            }
-                        </ul>
+                                <span class="text-base font-semibold text-surface-900 dark:text-surface-0">
+                                    Problemas Identificados
+                                </span>
+                            </div>
+                            <ul class="flex flex-col gap-2">
+                                @for (p of problems(); track p) {
+                                    <li
+                                        class="flex items-start gap-2 text-base
+                                       text-surface-700 dark:text-surface-300 leading-relaxed"
+                                    >
+                                        <span class="text-rose-500 shrink-0 mt-0.5 font-bold">›</span>
+                                        {{ p }}
+                                    </li>
+                                } @empty {
+                                    <li class="text-base text-surface-400 dark:text-surface-500 italic">
+                                        Nenhum problema identificado.
+                                    </li>
+                                }
+                            </ul>
+                        </div>
                     </div>
-                </div>
+                }
 
-                <div>
+                <div class="flex flex-col gap-6">
                     <div class="card flex flex-col gap-5">
                         <div class="flex items-center gap-2">
                             <span class="font-mono text-base text-primary-500 tracking-[0.18em] uppercase">01</span>
@@ -208,7 +226,7 @@ const INVEST_SUBTITLES: Record<string, string> = {
                             </span>
                             <div class="h-px flex-1 bg-surface-200 dark:bg-surface-700"></div>
                             <span class="text-base font-bold" [class]="investAvgClasses().text">
-                                {{ investAverage() }}% média
+                                {{ result()!.summary.investScore }}% média
                             </span>
                         </div>
 
@@ -216,15 +234,16 @@ const INVEST_SUBTITLES: Record<string, string> = {
                             <div
                                 class="h-full rounded-full transition-all duration-700"
                                 [class]="investAvgClasses().bar"
-                                [style.width.%]="investAverage()"
+                                [style.width.%]="result()!.summary.investScore"
                             ></div>
                         </div>
 
                         <div class="flex flex-col gap-3">
-                            @for (key of investKeys; track key) {
-                                @let criterion = getInvest(key);
+                            @for (key of investOrder; track key) {
+                                @let criterion = investCriterion(key);
                                 @let meta = getStatusMeta(criterion.status);
-                                @let sc = scoreClasses(criterion.score);
+                                @let pct = toPercent(criterion.score);
+                                @let sc = scoreClasses(pct);
 
                                 <div class="rounded-xl border overflow-hidden" [class]="meta.bgClass">
                                     <div class="flex items-center gap-3 px-4 pt-3 pb-2">
@@ -242,18 +261,14 @@ const INVEST_SUBTITLES: Record<string, string> = {
                                         </div>
 
                                         <span class="text-base font-black shrink-0" [class]="sc.text">
-                                            {{ criterion.score }}%
+                                            {{ criterion.score }}/5
                                         </span>
                                     </div>
 
                                     <div
                                         class="mx-4 mb-3 h-1.5 bg-black/10 dark:bg-white/10 rounded-full overflow-hidden"
                                     >
-                                        <div
-                                            class="h-full rounded-full"
-                                            [class]="sc.bar"
-                                            [style.width.%]="criterion.score"
-                                        ></div>
+                                        <div class="h-full rounded-full" [class]="sc.bar" [style.width.%]="pct"></div>
                                     </div>
 
                                     <div class="px-4 pb-4 flex flex-col gap-2">
@@ -279,23 +294,29 @@ const INVEST_SUBTITLES: Record<string, string> = {
                         </div>
                     </div>
 
-                    @if (result()!.acceptanceCriteriaAnalysis.length > 0) {
+                    @if (result()!.acceptanceCriteriaAnalysis && result()!.acceptanceCriteriaAnalysis!.length > 0) {
                         <div class="card flex flex-col gap-5">
                             <div class="flex items-center gap-2">
                                 <span class="font-mono text-base text-primary-500 tracking-[0.18em] uppercase">02</span>
                                 <span class="text-base font-semibold text-surface-900 dark:text-surface-0">
-                                    Análise dos Critérios de Aceite
+                                    Análise dos Critérios de Aceite (BDD)
                                 </span>
                                 <div class="h-px flex-1 bg-surface-200 dark:bg-surface-700"></div>
+                                <span
+                                    class="text-base font-bold"
+                                    [class]="scoreClasses(result()!.summary.acceptanceCriteriaScore).text"
+                                >
+                                    {{ result()!.summary.acceptanceCriteriaScore }}% média
+                                </span>
                             </div>
 
                             <div class="flex flex-col gap-4">
                                 @for (
-                                    ca of result()!.acceptanceCriteriaAnalysis;
+                                    ca of result()!.acceptanceCriteriaAnalysis!;
                                     track ca.criterionId;
                                     let i = $index
                                 ) {
-                                    @let qMeta = QUALITY_META[ca.overallQuality];
+                                    @let caQuality = qualityMetaFor(ca.overallQuality);
 
                                     <div
                                         class="rounded-xl border border-surface-200 dark:border-surface-700 overflow-hidden"
@@ -317,16 +338,26 @@ const INVEST_SUBTITLES: Record<string, string> = {
                                                 Critério {{ ca.criterionId }}
                                             </span>
                                             <span
+                                                class="text-base font-bold"
+                                                [class]="scoreClasses(ca.overallScore).text"
+                                            >
+                                                {{ ca.overallScore }}%
+                                            </span>
+                                            <span
                                                 class="text-base font-medium px-2 py-0.5 rounded-full border"
                                                 [class]="
-                                                    qMeta.bgClass + ' ' + qMeta.textClass + ' ' + qMeta.borderClass
+                                                    caQuality.bgClass +
+                                                    ' ' +
+                                                    caQuality.textClass +
+                                                    ' ' +
+                                                    caQuality.borderClass
                                                 "
                                             >
-                                                {{ qMeta.icon }} {{ qMeta.label }}
+                                                {{ caQuality.icon }} {{ caQuality.label }}
                                             </span>
                                         </div>
 
-                                        @if (objectEntries(ca.attributes).length > 0) {
+                                        @if (attributeEntries(ca.attributes).length > 0) {
                                             <div
                                                 class="px-4 py-3 flex flex-col gap-2
                                                 border-b border-surface-200 dark:border-surface-700"
@@ -335,11 +366,12 @@ const INVEST_SUBTITLES: Record<string, string> = {
                                                     class="text-base font-semibold uppercase tracking-wider
                                                    text-surface-400 dark:text-surface-500 mb-1"
                                                 >
-                                                    Atributos
+                                                    Atributos BDD
                                                 </p>
-                                                @for (entry of objectEntries(ca.attributes); track entry[0]) {
+                                                @for (entry of attributeEntries(ca.attributes); track entry[0]) {
                                                     @let attrMeta = getStatusMeta(entry[1].status);
-                                                    @let attrSc = scoreClasses(entry[1].score);
+                                                    @let attrPct = toPercent(entry[1].score);
+                                                    @let attrSc = scoreClasses(attrPct);
                                                     <div class="flex items-start gap-3">
                                                         <i
                                                             class="text-base mt-0.5 shrink-0"
@@ -348,13 +380,13 @@ const INVEST_SUBTITLES: Record<string, string> = {
                                                         <div class="flex-1 min-w-0">
                                                             <div class="flex items-center gap-2 mb-0.5">
                                                                 <span
-                                                                    class="text-base font-semibold
+                                                                    class="text-base font-semibold capitalize
                                                                      text-surface-800 dark:text-surface-200"
                                                                 >
                                                                     {{ entry[0] }}
                                                                 </span>
                                                                 <span class="text-base font-bold" [class]="attrSc.text">
-                                                                    {{ entry[1].score }}%
+                                                                    {{ entry[1].score }}/5
                                                                 </span>
                                                             </div>
                                                             <p
@@ -378,14 +410,50 @@ const INVEST_SUBTITLES: Record<string, string> = {
                                                     Checklist
                                                 </p>
                                                 <div class="flex flex-col gap-2">
-                                                    @for (item of ca.checklist; track item.pergunta) {
-                                                        <ng-container
-                                                            *ngTemplateOutlet="
-                                                                checklistRow;
-                                                                context: { $implicit: item }
-                                                            "
+                                                    @for (item of ca.checklist; track item.question) {
+                                                        @let evalMeta = checklistMeta(item.evaluation);
+                                                        <div
+                                                            class="flex items-start gap-3 p-3 rounded-lg border"
+                                                            [class]="evalMeta.bgClass"
                                                         >
-                                                        </ng-container>
+                                                            <span class="shrink-0 mt-0.5 text-base">
+                                                                {{ evalMeta.icon }}
+                                                            </span>
+                                                            <div class="flex-1 min-w-0 flex flex-col gap-1">
+                                                                <div class="flex items-start gap-2 flex-wrap">
+                                                                    <p
+                                                                        class="text-base text-surface-800 dark:text-surface-200 leading-relaxed flex-1"
+                                                                    >
+                                                                        {{ item.question }}
+                                                                    </p>
+                                                                    <div
+                                                                        class="flex items-center gap-1.5 shrink-0 flex-wrap"
+                                                                    >
+                                                                        <span
+                                                                            class="text-base px-1.5 py-0.5 rounded font-medium
+                                                                                 bg-surface-200 dark:bg-surface-700
+                                                                                 text-surface-600 dark:text-surface-400"
+                                                                        >
+                                                                            {{ item.scope }}
+                                                                        </span>
+                                                                        <span
+                                                                            class="text-base px-1.5 py-0.5 rounded font-medium capitalize
+                                                                                 bg-surface-100 dark:bg-surface-800
+                                                                                 text-surface-500 dark:text-surface-500"
+                                                                        >
+                                                                            {{ item.attribute }}
+                                                                        </span>
+                                                                    </div>
+                                                                </div>
+                                                                @if (item.reason) {
+                                                                    <p
+                                                                        class="text-base text-surface-500 dark:text-surface-400 leading-relaxed italic"
+                                                                    >
+                                                                        {{ item.reason }}
+                                                                    </p>
+                                                                }
+                                                            </div>
+                                                        </div>
                                                     }
                                                 </div>
                                             </div>
@@ -419,50 +487,10 @@ const INVEST_SUBTITLES: Record<string, string> = {
                         </div>
                     }
 
-                    @if (result()!.checklistAnalysis.length > 0) {
+                    @if (result()!.rewrite) {
                         <div class="card flex flex-col gap-5">
                             <div class="flex items-center gap-2">
                                 <span class="font-mono text-base text-primary-500 tracking-[0.18em] uppercase">03</span>
-                                <span class="text-base font-semibold text-surface-900 dark:text-surface-0">
-                                    Checklist de Qualidade BDD
-                                </span>
-                                <div class="h-px flex-1 bg-surface-200 dark:bg-surface-700"></div>
-                                <span class="text-base text-surface-400">
-                                    {{ result()!.checklistAnalysis.length }} itens
-                                </span>
-                            </div>
-
-                            <div class="flex gap-2 flex-wrap">
-                                @for (f of checklistFilters; track f.value) {
-                                    <button
-                                        type="button"
-                                        (click)="activeChecklistFilter.set(f.value)"
-                                        class="px-3 py-1 rounded-full text-base font-medium border transition-colors duration-150"
-                                        [class]="
-                                            activeChecklistFilter() === f.value
-                                                ? f.activeClass
-                                                : 'border-surface-200 dark:border-surface-700 text-surface-500 bg-white dark:bg-surface-800'
-                                        "
-                                    >
-                                        {{ f.label }}
-                                        <span class="ml-1 font-mono text-base"> ({{ checklistCount(f.value) }}) </span>
-                                    </button>
-                                }
-                            </div>
-
-                            <div class="flex flex-col gap-2">
-                                @for (item of filteredChecklist(); track item.pergunta) {
-                                    <ng-container *ngTemplateOutlet="checklistRow; context: { $implicit: item }">
-                                    </ng-container>
-                                }
-                            </div>
-                        </div>
-                    }
-
-                    @if (result()!.improvedStory.narrativa) {
-                        <div class="card flex flex-col gap-5">
-                            <div class="flex items-center gap-2">
-                                <span class="font-mono text-base text-primary-500 tracking-[0.18em] uppercase">04</span>
                                 <span class="text-base font-semibold text-surface-900 dark:text-surface-0">
                                     História Melhorada
                                 </span>
@@ -494,16 +522,16 @@ const INVEST_SUBTITLES: Record<string, string> = {
                                     class="text-base text-primary-900 dark:text-primary-200
                                    italic leading-relaxed"
                                 >
-                                    {{ result()!.improvedStory.narrativa }}
+                                    {{ result()!.rewrite!.narrative }}
                                 </p>
                             </div>
 
-                            @if (result()!.improvedStory.acceptanceCriteria.length > 0) {
+                            @if (result()!.rewrite!.acceptanceCriteria.length > 0) {
                                 <div class="flex flex-col gap-2">
                                     <p class="text-base font-semibold text-surface-700 dark:text-surface-300">
                                         Critérios de aceite sugeridos
                                     </p>
-                                    @for (ac of result()!.improvedStory.acceptanceCriteria; track ac; let i = $index) {
+                                    @for (ac of result()!.rewrite!.acceptanceCriteria; track ac.id; let i = $index) {
                                         <div
                                             class="flex items-start gap-3 p-3 rounded-lg
                                             bg-surface-50 dark:bg-surface-900
@@ -515,9 +543,43 @@ const INVEST_SUBTITLES: Record<string, string> = {
                                             >
                                                 {{ i + 1 }}
                                             </span>
-                                            <p class="text-base text-surface-700 dark:text-surface-300 leading-relaxed">
-                                                {{ ac }}
-                                            </p>
+                                            <div class="flex-1 min-w-0">
+                                                <p
+                                                    class="text-base font-semibold text-surface-800 dark:text-surface-200"
+                                                >
+                                                    {{ ac.title }}
+                                                </p>
+                                                <p
+                                                    class="text-base text-surface-600 dark:text-surface-400 leading-relaxed"
+                                                >
+                                                    {{ ac.text }}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    }
+                                </div>
+                            }
+
+                            @if (result()!.rewrite!.changes.length > 0) {
+                                <div class="flex flex-col gap-2">
+                                    <p class="text-base font-semibold text-surface-700 dark:text-surface-300">
+                                        O que mudou
+                                    </p>
+                                    @for (c of result()!.rewrite!.changes; track c.field + c.type) {
+                                        <div class="flex items-start gap-2">
+                                            <span class="text-base shrink-0">🔧</span>
+                                            <div
+                                                class="text-base text-surface-600 dark:text-surface-400 leading-relaxed"
+                                            >
+                                                <p>
+                                                    <strong>{{ c.field }}</strong> ({{ c.type }}): {{ c.reason }}
+                                                </p>
+                                                @if (c.before !== c.after) {
+                                                    <p class="text-surface-400 dark:text-surface-500 italic mt-0.5">
+                                                        "{{ c.before }}" → "{{ c.after }}"
+                                                    </p>
+                                                }
+                                            </div>
                                         </div>
                                     }
                                 </div>
@@ -526,62 +588,36 @@ const INVEST_SUBTITLES: Record<string, string> = {
                     }
 
                     <div class="flex flex-wrap gap-4 px-1 pb-4">
-                        @for (meta of executionMeta(); track meta.label) {
+                        @if (result()!.requestId) {
                             <div class="flex items-center gap-1.5">
-                                <i class="text-base text-surface-400 pi" [class]="meta.icon"></i>
-                                <span class="text-base text-surface-400 dark:text-surface-500">
-                                    {{ meta.label }}:
-                                </span>
+                                <i class="text-base text-surface-400 pi pi-hashtag"></i>
+                                <span class="text-base text-surface-400 dark:text-surface-500">Request:</span>
                                 <span class="text-base font-medium text-surface-600 dark:text-surface-400 font-mono">
-                                    {{ meta.value }}
+                                    {{ result()!.requestId }}
+                                </span>
+                            </div>
+                        }
+                        @if (result()!.metadata.provider) {
+                            <div class="flex items-center gap-1.5">
+                                <i class="text-base text-surface-400 pi pi-microchip-ai"></i>
+                                <span class="text-base text-surface-400 dark:text-surface-500">Modelo:</span>
+                                <span class="text-base font-medium text-surface-600 dark:text-surface-400 font-mono">
+                                    {{ result()!.metadata.provider }}/{{ result()!.metadata.model }}
+                                </span>
+                            </div>
+                        }
+                        @if (result()!.metadata.durationMs) {
+                            <div class="flex items-center gap-1.5">
+                                <i class="text-base text-surface-400 pi pi-clock"></i>
+                                <span class="text-base text-surface-400 dark:text-surface-500">Duração:</span>
+                                <span class="text-base font-medium text-surface-600 dark:text-surface-400 font-mono">
+                                    {{ durationLabel() }}
                                 </span>
                             </div>
                         }
                     </div>
                 </div>
             </div>
-
-            <ng-template #checklistRow let-item>
-                <div
-                    class="flex items-start gap-3 p-3 rounded-lg
-                        border transition-colors duration-150"
-                    [class]="checklistRowClass(item.avaliacao)"
-                >
-                    <span class="shrink-0 mt-0.5 text-base">
-                        {{ checklistIcon(item.avaliacao) }}
-                    </span>
-
-                    <div class="flex-1 min-w-0 flex flex-col gap-1">
-                        <div class="flex items-start gap-2 flex-wrap">
-                            <p class="text-base text-surface-800 dark:text-surface-200 leading-relaxed flex-1">
-                                {{ item.pergunta }}
-                            </p>
-                            <div class="flex items-center gap-1.5 shrink-0 flex-wrap">
-                                <span
-                                    class="text-base px-1.5 py-0.5 rounded font-medium
-                                         bg-surface-200 dark:bg-surface-700
-                                         text-surface-600 dark:text-surface-400"
-                                >
-                                    {{ item.escopo }}
-                                </span>
-                                <span
-                                    class="text-base px-1.5 py-0.5 rounded font-medium
-                                         bg-surface-100 dark:bg-surface-800
-                                         text-surface-500 dark:text-surface-500"
-                                >
-                                    {{ item.atributo }}
-                                </span>
-                            </div>
-                        </div>
-
-                        @if (item.justificativa) {
-                            <p class="text-base text-surface-500 dark:text-surface-400 leading-relaxed italic">
-                                {{ item.justificativa }}
-                            </p>
-                        }
-                    </div>
-                </div>
-            </ng-template>
         } @else {
             <div class="flex flex-col items-center justify-center gap-4 py-24 text-center">
                 <span class="text-5xl">🔍</span>
@@ -604,42 +640,14 @@ const INVEST_SUBTITLES: Record<string, string> = {
 export class AnalysisResultComponent implements OnInit {
     result = signal<AnalysisResult | null>(null);
 
-    activeChecklistFilter = signal<string>('todos');
     private readonly consent = inject(LgpdConsentService);
 
     dataAllowed = computed(() => {
         return this.consent.isGranted();
     });
 
-    readonly checklistFilters = [
-        {
-            label: 'Todos',
-            value: 'todos',
-            activeClass:
-                'border-primary-400 bg-primary-50 dark:bg-primary-900/30 text-primary-700 dark:text-primary-300'
-        },
-        {
-            label: 'Aprovados',
-            value: 'aprovado',
-            activeClass:
-                'border-emerald-400 bg-emerald-50 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300'
-        },
-        {
-            label: 'Atenção',
-            value: 'atencao',
-            activeClass: 'border-amber-400   bg-amber-50   dark:bg-amber-900/30   text-amber-700   dark:text-amber-300'
-        },
-        {
-            label: 'Reprovados',
-            value: 'reprovado',
-            activeClass: 'border-rose-400    bg-rose-50    dark:bg-rose-900/30    text-rose-700    dark:text-rose-300'
-        }
-    ];
-
-    readonly investKeys = ['independent', 'negotiable', 'valuable', 'estimable', 'small', 'testable'] as const;
-
-    readonly QUALITY_META = QUALITY_META;
     readonly scoreClasses = scoreClasses;
+    readonly investOrder = INVEST_ORDER;
 
     constructor(
         private readonly route: ActivatedRoute,
@@ -660,11 +668,9 @@ export class AnalysisResultComponent implements OnInit {
         }
 
         try {
-            const fromFirestore = await this.state.fetchById(id);
-            if (fromFirestore) {
-                this.result.set(fromFirestore);
-
-                this.state.set(fromFirestore);
+            const found = await this.state.fetchById(id);
+            if (found) {
+                this.result.set(found);
             }
         } catch (err) {
             console.error('[AnalysisResult] fetchById error:', err);
@@ -673,105 +679,64 @@ export class AnalysisResultComponent implements OnInit {
 
     qualityMeta = computed(() => {
         const r = this.result();
-        if (!r) return QUALITY_META.fair;
-        return QUALITY_META[r.summary.overallQuality] ?? QUALITY_META.fair;
+        if (!r) return DEFAULT_QUALITY_META;
+        return this.qualityMetaFor(r.summary.overallQuality);
     });
 
-    investAverage = computed(() => {
-        const r = this.result();
-        if (!r) return 0;
-        const keys = this.investKeys;
-        const sum = keys.reduce((acc, k) => acc + (r.investAnalysis[k]?.score ?? 0), 0);
-        return Math.round(sum / keys.length);
+    strengths = computed(() => this.result()?.summary.principalStrengths ?? []);
+    problems = computed(() => this.result()?.summary.principalProblems ?? []);
+
+    investAvgClasses = computed(() => scoreClasses(this.result()?.summary.investScore ?? 0));
+
+    durationLabel = computed(() => {
+        const ms = this.result()?.metadata.durationMs ?? 0;
+        if (ms < 1000) return `${ms}ms`;
+        return `${(ms / 1000).toFixed(1)}s`;
     });
 
-    investAvgClasses = computed(() => scoreClasses(this.investAverage()));
-
-    filteredChecklist = computed(() => {
-        const r = this.result();
-        if (!r) return [];
-        const list = r.checklistAnalysis;
-        const f = this.activeChecklistFilter();
-        if (f === 'todos') return list;
-        const map: Record<string, string[]> = {
-            aprovado: ['sim', 'aprovado', 'yes'],
-            atencao: ['parcial', 'atencao', 'warning'],
-            reprovado: ['nao', 'reprovado', 'no']
-        };
-        const tokens = map[f] ?? [];
-        return list.filter((i) => tokens.some((t) => i.avaliacao?.toLowerCase().includes(t)));
-    });
-
-    executionMeta = computed(() => {
-        const ex = this.result()?.execution;
-        if (!ex) return [];
-        return [
-            { icon: 'pi-microchip-ai', label: 'Modelo', value: ex.model },
-            { icon: 'pi-server', label: 'Provider', value: ex.provider },
-            { icon: 'pi-tag', label: 'Prompt', value: ex.promptVersion },
-            { icon: 'pi-clock', label: 'Duração', value: `${ex.durationMs}ms` }
-        ];
-    });
-
-    getInvest(key: (typeof this.investKeys)[number]): CriterionResult {
+    investCriterion(key: InvestCriterionKey): InvestCriterionResult {
         return this.result()!.investAnalysis[key];
     }
 
-    getStatusMeta(status: string) {
-        return STATUS_META[status as EvaluationStatus] ?? STATUS_META.warning;
+    getStatusMeta(status: InvestCriterionStatus) {
+        return STATUS_META[status as keyof typeof STATUS_META] ?? DEFAULT_STATUS_META;
     }
 
-    investLabel(key: string): string {
-        return INVEST_LABELS[key] ?? key;
-    }
-    investSubtitle(key: string): string {
-        return INVEST_SUBTITLES[key] ?? '';
+    qualityMetaFor(quality: OverallQuality) {
+        return QUALITY_META[quality as keyof typeof QUALITY_META] ?? DEFAULT_QUALITY_META;
     }
 
-    objectEntries<T>(obj: Record<string, T>): [string, T][] {
-        return Object.entries(obj);
+    attributeEntries(
+        attributes: Record<string, AcceptanceCriterionAttribute>
+    ): [string, AcceptanceCriterionAttribute][] {
+        return Object.entries(attributes);
     }
 
-    checklistCount(filter: string): number {
-        const list = this.result()?.checklistAnalysis ?? [];
-        if (filter === 'todos') return list.length;
-        const map: Record<string, string[]> = {
-            aprovado: ['sim', 'aprovado', 'yes'],
-            atencao: ['parcial', 'atencao', 'warning'],
-            reprovado: ['nao', 'reprovado', 'no']
-        };
-        const tokens = map[filter] ?? [];
-        return list.filter((i) => tokens.some((t) => i.avaliacao?.toLowerCase().includes(t))).length;
+    readonly checklistMeta = checklistMeta;
+
+    toPercent(score: number): number {
+        return score * 20;
     }
 
-    checklistRowClass(avaliacao: string): string {
-        const v = avaliacao?.toLowerCase() ?? '';
-        if (['sim', 'aprovado', 'yes'].some((t) => v.includes(t)))
-            return 'bg-emerald-50 dark:bg-emerald-900/10 border-emerald-200 dark:border-emerald-800';
-        if (['parcial', 'atencao', 'warning'].some((t) => v.includes(t)))
-            return 'bg-amber-50 dark:bg-amber-900/10 border-amber-200 dark:border-amber-800';
-        if (['nao', 'reprovado', 'no'].some((t) => v.includes(t)))
-            return 'bg-rose-50 dark:bg-rose-900/10 border-rose-200 dark:border-rose-800';
-        return 'bg-surface-50 dark:bg-surface-900 border-surface-200 dark:border-surface-700';
+    investLabel(key: InvestCriterionKey): string {
+        return INVEST_LABELS[key];
     }
 
-    checklistIcon(avaliacao: string): string {
-        const v = avaliacao?.toLowerCase() ?? '';
-        if (['sim', 'aprovado', 'yes'].some((t) => v.includes(t))) return '✅';
-        if (['parcial', 'atencao', 'warning'].some((t) => v.includes(t))) return '⚠️';
-        if (['nao', 'reprovado', 'no'].some((t) => v.includes(t))) return '❌';
-        return '○';
+    investSubtitle(key: InvestCriterionKey): string {
+        return INVEST_SUBTITLES[key];
     }
 
     copyImprovedStory(): void {
-        const s = this.result()?.improvedStory;
-        if (!s) return;
+        const rewrite = this.result()?.rewrite;
+        if (!rewrite) return;
+
         const text = [
-            s.narrativa,
+            rewrite.narrative,
             '',
             'Critérios de aceite:',
-            ...s.acceptanceCriteria.map((ac, i) => `${i + 1}. ${ac}`)
+            ...rewrite.acceptanceCriteria.map((ac, i) => `${i + 1}. ${ac.title} — ${ac.text}`)
         ].join('\n');
+
         navigator.clipboard.writeText(text);
     }
 
