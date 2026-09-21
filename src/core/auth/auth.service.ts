@@ -1,5 +1,5 @@
-import { isPlatformBrowser } from '@angular/common';
-import { inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
+import { LayoutService } from '@/app/layout/service/layout.service';
+import { inject, Injectable, signal } from '@angular/core';
 import {
     getRedirectResult,
     GoogleAuthProvider,
@@ -16,7 +16,7 @@ import { firebaseAuth, firebaseDb } from '../firebase/firebase';
 export class AuthService {
     private readonly auth = firebaseAuth;
     private readonly db = firebaseDb;
-    private readonly platformId = inject(PLATFORM_ID);
+    private readonly layoutService = inject(LayoutService);
 
     private readonly _user = signal<User | null>(null);
     private readonly _loading = signal<boolean>(true);
@@ -47,7 +47,7 @@ export class AuthService {
         const provider = new GoogleAuthProvider();
         provider.setCustomParameters({ prompt: 'select_account' });
 
-        if (this.isMobile()) {
+        if (this.layoutService.isMobile()) {
             await signInWithRedirect(this.auth, provider);
         }
 
@@ -65,7 +65,7 @@ export class AuthService {
     }
 
     async handleRedirectResult(): Promise<User | null> {
-        if (!this.isBrowser()) return null;
+        if (!this.layoutService.isBrowser()) return null;
         try {
             const result = await getRedirectResult(this.auth);
             return result?.user ?? null;
@@ -95,14 +95,5 @@ export class AuthService {
                 photoURL: user.photoURL ?? ''
             });
         }
-    }
-
-    private isBrowser(): boolean {
-        return isPlatformBrowser(this.platformId);
-    }
-
-    private isMobile(): boolean {
-        if (!this.isBrowser()) return false;
-        return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     }
 }

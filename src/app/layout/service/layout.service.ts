@@ -1,4 +1,5 @@
-import { Injectable, effect, signal, computed } from '@angular/core';
+import { isPlatformBrowser } from '@angular/common';
+import { Injectable, PLATFORM_ID, computed, effect, inject, signal } from '@angular/core';
 
 export interface LayoutConfig {
     preset: string;
@@ -21,6 +22,8 @@ interface LayoutState {
     providedIn: 'root'
 })
 export class LayoutService {
+    private readonly platformId = inject(PLATFORM_ID);
+
     layoutConfig = signal<LayoutConfig>({
         preset: 'Aura',
         primary: 'cyan',
@@ -98,7 +101,10 @@ export class LayoutService {
         }
 
         if (this.isDesktop()) {
-            this.layoutState.update((prev) => ({ ...prev, staticMenuDesktopInactive: !this.layoutState().staticMenuDesktopInactive }));
+            this.layoutState.update((prev) => ({
+                ...prev,
+                staticMenuDesktopInactive: !this.layoutState().staticMenuDesktopInactive
+            }));
         } else {
             this.layoutState.update((prev) => ({ ...prev, mobileMenuActive: !this.layoutState().mobileMenuActive }));
         }
@@ -116,7 +122,12 @@ export class LayoutService {
         return window.innerWidth > 991;
     }
 
-    isMobile() {
-        return !this.isDesktop();
+    isBrowser(): boolean {
+        return isPlatformBrowser(this.platformId);
+    }
+
+    isMobile(): boolean {
+        if (!this.isBrowser()) return false;
+        return /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
     }
 }

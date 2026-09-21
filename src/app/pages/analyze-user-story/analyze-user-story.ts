@@ -5,7 +5,7 @@ import {
 } from '@/app/models/analysis.model';
 import { ConsentStatus } from '@/app/models/lgpd-consent.model';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { ButtonModule } from 'primeng/button';
@@ -14,6 +14,7 @@ import { DividerModule } from 'primeng/divider';
 import { FluidModule } from 'primeng/fluid';
 import { InputTextModule } from 'primeng/inputtext';
 import { SelectModule } from 'primeng/select';
+import { SelectButtonModule } from 'primeng/selectbutton';
 import { TextareaModule } from 'primeng/textarea';
 import { TooltipModule } from 'primeng/tooltip';
 import { AnalysisStateService } from '../service/analysis-state.service';
@@ -36,6 +37,7 @@ interface StoryForm {
     papel: string;
     objetivo: string;
     beneficio: string;
+    narrativaLivre: string;
 }
 
 interface OptionsForm {
@@ -62,6 +64,7 @@ const DEFAULT_OPTIONS: OptionsForm = {
         InputTextModule,
         TextareaModule,
         SelectModule,
+        SelectButtonModule,
         ButtonModule,
         DividerModule,
         TooltipModule,
@@ -80,8 +83,16 @@ export class AnalyzeUserStory {
         titulo: '',
         papel: '',
         objetivo: '',
-        beneficio: ''
+        beneficio: '',
+        narrativaLivre: ''
     };
+
+    readonly narrativeMode = signal<'estruturada' | 'livre'>('estruturada');
+
+    readonly narrativeModes = [
+        { label: 'Estruturada', value: 'estruturada' },
+        { label: 'Texto livre', value: 'livre' }
+    ];
 
     acceptanceCriteria = signal<AcceptanceCriterion[]>([]);
 
@@ -113,7 +124,7 @@ export class AnalyzeUserStory {
         { label: 'Español', value: 'es-ES' }
     ];
 
-    narrativaPreview = computed(() => {
+    narrativaPreview(): string {
         const { papel, objetivo, beneficio } = this.story;
         if (!papel && !objetivo && !beneficio) return '';
         const parts: string[] = [];
@@ -121,15 +132,14 @@ export class AnalyzeUserStory {
         if (objetivo) parts.push(`eu quero ${objetivo},`);
         if (beneficio) parts.push(`para ${beneficio}.`);
         return parts.join(' ');
-    });
+    }
 
     isFormValid(): boolean {
-        return !!(
-            this.story.titulo.trim() &&
-            this.story.papel.trim() &&
-            this.story.objetivo.trim() &&
-            this.story.beneficio.trim()
-        );
+        if (!this.story.titulo.trim()) return false;
+
+        return this.narrativeMode() === 'livre'
+            ? !!this.story.narrativaLivre.trim()
+            : !!(this.story.papel.trim() && this.story.objetivo.trim() && this.story.beneficio.trim());
     }
 
     addCriterion(): void {
@@ -185,7 +195,10 @@ export class AnalyzeUserStory {
     }
 
     private buildPayload(): { payload: AnalyzeUserStoryRequest } {
-        const narrativa = `Como ${this.story.papel}, eu quero ${this.story.objetivo}, para ${this.story.beneficio}.`;
+        const narrativa =
+            this.narrativeMode() === 'livre'
+                ? this.story.narrativaLivre.trim()
+                : `Como ${this.story.papel}, eu quero ${this.story.objetivo}, para ${this.story.beneficio}.`;
 
         const acceptanceCriteria: UserStoryAcceptanceCriterionInput[] = this.acceptanceCriteria()
             .filter((c) => c.texto.trim())
@@ -270,7 +283,8 @@ export class AnalyzeUserStory {
 
     reset(): void {
         if (this.submitting()) return;
-        this.story = { titulo: '', papel: '', objetivo: '', beneficio: '' };
+        this.story = { titulo: '', papel: '', objetivo: '', beneficio: '', narrativaLivre: '' };
+        this.narrativeMode.set('estruturada');
         this.acceptanceCriteria.set([]);
         this.context = { dominio: '', glossario: [] };
         this.glossarioInput = '';
