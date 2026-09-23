@@ -322,9 +322,8 @@ function checklistMeta(evaluation: string): { icon: string; bgClass: string } {
                                         class="rounded-xl border border-surface-200 dark:border-surface-700 overflow-hidden"
                                     >
                                         <div
-                                            class="flex items-center gap-3 px-4 py-3
-                                            bg-surface-50 dark:bg-surface-900
-                                            border-b border-surface-200 dark:border-surface-700"
+                                            class="flex flex-col items-baseline gap-3 px-4 py-3 bg-surface-50 dark:bg-surface-900 
+                                            border-b border-surface-200 dark:border-surface-700 md:flex-row md:items-center"
                                         >
                                             <span
                                                 class="font-mono text-base font-bold

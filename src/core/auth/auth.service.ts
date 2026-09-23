@@ -5,7 +5,6 @@ import {
     GoogleAuthProvider,
     onAuthStateChanged,
     signInWithPopup,
-    signInWithRedirect,
     signOut,
     User
 } from 'firebase/auth';
@@ -47,10 +46,6 @@ export class AuthService {
         const provider = new GoogleAuthProvider();
         provider.setCustomParameters({ prompt: 'select_account' });
 
-        if (this.layoutService.isMobile()) {
-            await signInWithRedirect(this.auth, provider);
-        }
-
         try {
             const result = await signInWithPopup(this.auth, provider);
             return result.user;
@@ -58,6 +53,7 @@ export class AuthService {
             const code = (err as { code?: string })?.code ?? '';
 
             if (code === 'auth/popup-blocked' || code === 'auth/popup-closed-by-user') {
+                return null;
             }
 
             throw err;
