@@ -25,7 +25,9 @@ export class LgpdConsentService {
     readonly isGranted = computed(() => this._record()?.status === 'granted');
 
     async loadForUser(): Promise<void> {
-        const uid = this.auth.user()?.uid;
+        const user = await this.auth.getCurrentUser();
+        const uid = user?.uid;
+
         if (!uid) {
             this._loaded.set(true);
             return;
@@ -36,7 +38,6 @@ export class LgpdConsentService {
 
         if (snapshot.exists()) {
             const data = snapshot.data() as ConsentRecord;
-
             this._record.set(data.version === CONSENT_VERSION ? data : null);
         } else {
             this._record.set(null);
@@ -44,16 +45,9 @@ export class LgpdConsentService {
         this._loaded.set(true);
     }
 
-    async grant(): Promise<void> {
-        await this.persist('granted');
-    }
-
-    async decline(): Promise<void> {
-        await this.persist('declined');
-    }
-
     async reset(): Promise<void> {
-        const uid = this.auth.user()?.uid;
+        const user = await this.auth.getCurrentUser();
+        const uid = user?.uid;
         if (!uid) return;
 
         this._record.set(null);
@@ -62,7 +56,8 @@ export class LgpdConsentService {
     }
 
     private async persist(status: ConsentStatus): Promise<void> {
-        const uid = this.auth.user()?.uid;
+        const user = await this.auth.getCurrentUser();
+        const uid = user?.uid;
         if (!uid) return;
 
         const record: ConsentRecord = {
@@ -75,5 +70,13 @@ export class LgpdConsentService {
 
         await setDoc(ref, { ...record, updatedAt: serverTimestamp() });
         this._record.set(record);
+    }
+
+    async grant(): Promise<void> {
+        await this.persist('granted');
+    }
+
+    async decline(): Promise<void> {
+        await this.persist('declined');
     }
 }

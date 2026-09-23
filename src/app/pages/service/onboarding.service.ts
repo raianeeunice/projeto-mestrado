@@ -36,7 +36,8 @@ export class OnboardingService {
     }
 
     async loadForUser(): Promise<void> {
-        const uid = this.auth.user()?.uid;
+        const user = await this.auth.getCurrentUser();
+        const uid = user?.uid;
 
         if (!uid) {
             this._completed.set(false);
